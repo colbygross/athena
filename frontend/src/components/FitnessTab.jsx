@@ -1,469 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-// Full 7-Day Kickboxing & Weightlifting Split derived directly from Workout_Routine.pdf
-const weeklySplit = [
-  {
-    dayName: "Monday",
-    title: "Upper Body Strength & LISS Cardio / Core",
-    amSession: {
-      name: "Primary AM: Upper Body Strength (60 Mins)",
-      goal: "Heavy compound loading. Rest 90–120s between heavy sets.",
-      activity: "lift",
-      duration: 60,
-      intensity: "high",
-      calories: 520,
-      sections: [
-        {
-          name: "1. Warm-up & Shoulder Prep (8 Mins)",
-          exercises: [
-            "3 mins light treadmill walk or jump rope",
-            "Band Face-Pulls: 2 sets x 15 reps",
-            "Arm Circles & Cat-Cow stretches: 2 sets x 10 reps"
-          ]
-        },
-        {
-          name: "2. Compound Push & Pull (24 Mins)",
-          exercises: [
-            "Barbell Bench Press: 3 sets x 6–8 reps (2 RIR — leave 2 reps in tank)",
-            "Barbell or Pendlay Rows: 3 sets x 6–8 reps (Torso parallel to ground)"
-          ]
-        },
-        {
-          name: "3. Vertical Press & Pull (20 Mins)",
-          exercises: [
-            "Overhead Barbell Press (OHP): 3 sets x 8 reps (Strict form, no leg drive)",
-            "Neutral-Grip Pull-ups or Lat Pulldowns: 3 sets x 8–10 reps"
-          ]
-        },
-        {
-          name: "4. Finisher Superset (8 Mins)",
-          exercises: [
-            "Incline Dumbbell Flyes: 2 sets x 12–15 reps",
-            "Superset with Cable Face Pulls: 2 sets x 15 reps (Rear delts & shoulder health)"
-          ]
-        }
-      ]
-    },
-    pmSession: {
-      name: "Secondary PM: LISS Cardio & Core (60 Mins)",
-      goal: "Flush upper body soreness without fatiguing legs for Wednesday.",
-      activity: "cardio",
-      duration: 60,
-      intensity: "medium",
-      calories: 380,
-      sections: [
-        {
-          name: "1. Zone 2 Incline Treadmill Walk (40 Mins)",
-          exercises: [
-            "Treadmill Incline: 8–10%, Speed: 2.8–3.2 mph",
-            "Heart Rate: Conversational pace (~120–130 bpm)"
-          ]
-        },
-        {
-          name: "2. Core Circuit (15 Mins - 3 Rounds)",
-          exercises: [
-            "Plank Hold: 60 seconds",
-            "Hanging Leg Raises: 12 reps",
-            "Ab Wheel Rollouts or RKC Planks: 10 reps (Rest 60s between rounds)"
-          ]
-        },
-        {
-          name: "3. Cool-down (5 Mins)",
-          exercises: [
-            "Static lat and chest stretching against rack"
-          ]
-        }
-      ]
-    }
-  },
-  {
-    dayName: "Tuesday",
-    title: "Kickboxing & Joint Prehab / Soft Tissue",
-    amSession: {
-      name: "Primary AM: Kickboxing & High-Intensity Conditioning (60 Mins)",
-      goal: "High-output striking, footwork, and conditioning.",
-      activity: "kickboxing",
-      duration: 60,
-      intensity: "high",
-      calories: 650,
-      sections: [
-        {
-          name: "1. Dynamic Warm-up & Shadowboxing (10 Mins)",
-          exercises: [
-            "3 mins Jump Rope",
-            "Dynamic hips / leg swings",
-            "Shadowboxing: 2 rounds x 3 mins (1-2s, slips, low kicks)"
-          ]
-        },
-        {
-          name: "2. Heavy Bag Work (24 Mins — 6 Rounds x 3 Mins, 1 Min Rest)",
-          exercises: [
-            "Round 1: Jab-Cross-Lead Hook (1-2-3) + Lead Low Kick",
-            "Round 2: Cross-Hook-Cross (2-3-2) + Rear Heavy Low Kick",
-            "Round 3: Inside Leg Kick + Jab-Cross + Rear Body Kick",
-            "Round 4: Pressure Round (Punches in bunches, 1-2-1-2s high HR)",
-            "Round 5: Counter-Striking (Slip left, left hook, rear kick)",
-            "Round 6: Freestyle Flow (Punches, knees, kicks at 80% power)"
-          ]
-        },
-        {
-          name: "3. Bodyweight HIIT Conditioning (15 Mins - 3 Rounds, 45s work / 15s rest)",
-          exercises: [
-            "Kettlebell Swings",
-            "Burpees (No push-up to save shoulders)",
-            "Plyo Lunges or Speed Skaters",
-            "Mountain Climbers"
-          ]
-        },
-        {
-          name: "4. Cool-Down & Heart Rate Drop (11 Mins)",
-          exercises: [
-            "Slow walking, deep diaphragmatic breathing, calf/hip flexor holds"
-          ]
-        }
-      ]
-    },
-    pmSession: {
-      name: "Secondary PM: Joint Prehab & Soft Tissue (60 Mins)",
-      goal: "Prepare lower body joints for Wednesday's heavy squats.",
-      activity: "recovery",
-      duration: 60,
-      intensity: "low",
-      calories: 180,
-      sections: [
-        {
-          name: "1. Foam Rolling & Trigger Point (20 Mins)",
-          exercises: [
-            "4 mins per area: Calves/Achilles, IT Bands/Quads, Glutes/Piriformis, Lats"
-          ]
-        },
-        {
-          name: "2. Ankle & Tibialis Prehab (15 Mins)",
-          exercises: [
-            "Weighted Tibialis Raises: 3 sets x 20 reps (Shin strength for striking)",
-            "Soleus Wall Stretches: 3 sets x 45-second holds per leg"
-          ]
-        },
-        {
-          name: "3. Active Mobility (20 Mins)",
-          exercises: [
-            "90/90 Hip Switches: 2 sets x 10 reps per side",
-            "Cossack Squats: 3 sets x 8 reps per side (Unloaded groin/hip opener)",
-            "World's Greatest Stretch: 5 slow reps per side"
-          ]
-        }
-      ]
-    }
-  },
-  {
-    dayName: "Wednesday",
-    title: "Lower Body Squat Focus & Shadowboxing Flush",
-    amSession: {
-      name: "Primary AM: Lower Body A — Squat Focus (60 Mins)",
-      goal: "Quad hypertrophy and heavy leg strength. Rest 2–3 mins on main lifts.",
-      activity: "lift",
-      duration: 60,
-      intensity: "high",
-      calories: 550,
-      sections: [
-        {
-          name: "1. Warm-up & Ankle/Hip Prep (10 Mins)",
-          exercises: [
-            "3 mins light bike ride",
-            "Goblet Squats: 2 sets x 10 reps (Hold 3s at bottom)",
-            "Glute Bridges + Ankle Mobility Circles: 2 sets x 12 reps"
-          ]
-        },
-        {
-          name: "2. Compound Quad & Hinge Strength (27 Mins)",
-          exercises: [
-            "Barbell Back Squats: 3 sets x 6–8 reps (Focus on depth, leave 2 RIR)",
-            "Romanian Deadlifts (RDLs): 3 sets x 8–10 reps (Hamstring/glute stretch)"
-          ]
-        },
-        {
-          name: "3. Quad Mass & Finishers (18 Mins)",
-          exercises: [
-            "Leg Press or Hack Squat: 3 sets x 10–12 reps (60-90s rest, deep stretch)",
-            "Seated Calf Raises: 3 sets x 15 reps (Pause 1s at peak)",
-            "Superset with Lying Leg Curls: 3 sets x 12 reps"
-          ]
-        }
-      ]
-    },
-    pmSession: {
-      name: "Secondary PM: Technical Shadowboxing & Light Flush (60 Mins)",
-      goal: "Promote lower body blood flow and refine striking technique without impact.",
-      activity: "cardio",
-      duration: 60,
-      intensity: "low",
-      calories: 250,
-      sections: [
-        {
-          name: "1. Zone 1 Spin Bike (25 Mins)",
-          exercises: [
-            "Light resistance at comfortable cadence (~80–90 RPM) to flush squat fatigue"
-          ]
-        },
-        {
-          name: "2. Mirror Shadowboxing — Hands & Head Movement (20 Mins)",
-          exercises: [
-            "Rule: Feet planted, NO kicks or explosive jumps",
-            "Jab-cross-hook combos, slipping punches, lead foot pivots"
-          ]
-        },
-        {
-          name: "3. Cool-Down Mobility (15 Mins)",
-          exercises: [
-            "Hip flexor lengtheners to undo squat tightness"
-          ]
-        }
-      ]
-    }
-  },
-  {
-    dayName: "Thursday",
-    title: "Mid-Week Active Recovery & Full CNS Rest",
-    amSession: {
-      name: "Primary AM: Active Recovery & Outdoor Walk (60 Mins)",
-      goal: "Low-intensity movement, mental reset, and cardiovascular recovery.",
-      activity: "recovery",
-      duration: 60,
-      intensity: "low",
-      calories: 220,
-      sections: [
-        {
-          name: "1. Outdoor Power Walk (45 Mins)",
-          exercises: [
-            "Brisk walk outdoors at ~3.2–3.8 mph for sunlight & circadian reset"
-          ]
-        },
-        {
-          name: "2. Decompression Stretch (15 Mins)",
-          exercises: [
-            "Cat-Cow / Thoracic Rotations: 2 sets x 10 reps",
-            "Child's Pose to Cobra: Hold 45s x 3 rounds",
-            "Doorway Chest Stretch: Hold 60s per side"
-          ]
-        }
-      ]
-    },
-    pmSession: {
-      name: "Secondary PM: Complete Rest & CNS Recharge",
-      goal: "Fully off. Rest, hydrate, eat quality protein, and let neuromuscular system adapt.",
-      activity: "recovery",
-      duration: 0,
-      intensity: "low",
-      calories: 0,
-      sections: [
-        {
-          name: "Full Rest Day / OFF",
-          exercises: [
-            "No gym, no cardio. Eat quality protein and hydrate."
-          ]
-        }
-      ]
-    }
-  },
-  {
-    dayName: "Friday",
-    title: "Upper Body Hypertrophy & Hands-Only Boxing Bag Work",
-    amSession: {
-      name: "Primary AM: Upper Body B — Hypertrophy Focus (60 Mins)",
-      goal: "Higher rep ranges (10–12 reps), shorter rest (60–90s), and pump.",
-      activity: "lift",
-      duration: 60,
-      intensity: "high",
-      calories: 490,
-      sections: [
-        {
-          name: "1. Warm-up & Shoulder Mobility (8 Mins)",
-          exercises: [
-            "3 mins light treadmill walk",
-            "Band Pull-Aparts: 2 sets x 15 reps",
-            "Scapular Push-ups: 2 sets x 10 reps"
-          ]
-        },
-        {
-          name: "2. Upper Chest & Back Density (24 Mins)",
-          exercises: [
-            "Incline Dumbbell Press: 3 sets x 10–12 reps (Squeeze top, 2s negative)",
-            "Seated Cable Rows (Neutral/Wide Grip): 3 sets x 10–12 reps (1s peak hold)"
-          ]
-        },
-        {
-          name: "3. Delts & Arms Superset (20 Mins)",
-          exercises: [
-            "Dumbbell Lateral Raises: 4 sets x 12–15 reps",
-            "Incline DB Bicep Curls: 3 sets x 12 reps",
-            "Superset with Overhead Rope Tricep Extensions: 3 sets x 12 reps"
-          ]
-        },
-        {
-          name: "4. Chest & Upper Back Finisher (8 Mins)",
-          exercises: [
-            "Push-ups: 2 sets to near-failure",
-            "Superset with Straight-Arm Cable Pushdowns: 2 sets x 15 reps"
-          ]
-        }
-      ]
-    },
-    pmSession: {
-      name: "Secondary PM: Hands-Only Boxing Bag Work & Core (60 Mins)",
-      goal: "High-volume striking conditioning without fatiguing legs for Saturday.",
-      activity: "kickboxing",
-      duration: 60,
-      intensity: "high",
-      calories: 550,
-      sections: [
-        {
-          name: "1. Warm-up (10 Mins)",
-          exercises: [
-            "Jump rope and shoulder dislocates with resistance band"
-          ]
-        },
-        {
-          name: "2. Boxing Bag Rounds (24 Mins — 6 Rounds x 3 Mins, 1 Min Rest, NO KICKS)",
-          exercises: [
-            "Round 1: Jab-Cross-Jab (1-2-1) + Step-and-pivot footwork",
-            "Round 2: Body-head combinations (Double jab high, cross body, hook high)",
-            "Round 3: Inside fighting (Short hooks and uppercuts at close range)",
-            "Round 4: Speed Round (10s non-stop 1-2 bursts / 10s light footwork)",
-            "Round 5: Slip and Counter (Slip right, cross-hook-cross)",
-            "Round 6: Freestyle Flow (Controlled pace, crisp technique)"
-          ]
-        },
-        {
-          name: "3. Rotational Core Work (15 Mins - 3 Rounds)",
-          exercises: [
-            "Russian Twists: 20 reps (10 per side)",
-            "Cable Woodchoppers: 12 reps per side",
-            "Pallof Press: 10 holds (3s pause per side)"
-          ]
-        },
-        {
-          name: "4. Cool-down (11 Mins)",
-          exercises: [
-            "Light chest stretching and wrist/forearm rolls"
-          ]
-        }
-      ]
-    }
-  },
-  {
-    dayName: "Saturday",
-    title: "Lower Body Hinge / Athletic Focus & Leisure",
-    amSession: {
-      name: "Primary AM: Lower Body B — Hinge & Athletic Focus (60 Mins)",
-      goal: "Unilateral strength, hamstring power, and glute activation.",
-      activity: "lift",
-      duration: 60,
-      intensity: "high",
-      calories: 530,
-      sections: [
-        {
-          name: "1. Dynamic Warm-up & Glute Activation (10 Mins)",
-          exercises: [
-            "3 mins stationary bike",
-            "Lateral Band Walks: 2 sets x 12 reps",
-            "Bodyweight Reverse Lunges: 2 sets x 10 reps"
-          ]
-        },
-        {
-          name: "2. Unilateral Quad/Glute & Hamstring Mass (27 Mins)",
-          exercises: [
-            "Bulgarian Split Squats: 3 sets x 8–10 reps per leg",
-            "Dumbbell or Barbell Stiff-Legged Deadlift: 3 sets x 10 reps (Deep stretch)"
-          ]
-        },
-        {
-          name: "3. Posterior Chain & Calves/Adductors (23 Mins)",
-          exercises: [
-            "Lying or Seated Leg Curls: 3 sets x 12–15 reps (3s eccentric phase)",
-            "Standing Calf Raises: 4 sets x 12 reps (Pause at top)",
-            "Copenhagen Planks (Adductor hold): 3 sets x 20–30s per side"
-          ]
-        }
-      ]
-    },
-    pmSession: {
-      name: "Secondary PM: Active Recovery / Outdoor Recreation",
-      goal: "Enjoy your weekend. Casual walk, cycling, or swimming. Let body repair.",
-      activity: "recovery",
-      duration: 30,
-      intensity: "low",
-      calories: 150,
-      sections: [
-        {
-          name: "Leisure Outdoor Activity / Rest",
-          exercises: [
-            "Casual outdoor walk, leisure cycling, or full rest ahead of Sunday Yoga."
-          ]
-        }
-      ]
-    }
-  },
-  {
-    dayName: "Sunday",
-    title: "Sunday Athlete Recovery Flow (Yoga & Deep Mobility)",
-    amSession: {
-      name: "Primary (AM or PM): 60-Minute Sunday Athlete Recovery Flow",
-      goal: "Spinal decompression, hip/ankle openers, and nervous system down-regulation.",
-      activity: "yoga",
-      duration: 60,
-      intensity: "low",
-      calories: 200,
-      sections: [
-        {
-          name: "Phase 1: Spinal Decompression & Breath Alignment (10 Mins)",
-          exercises: [
-            "Child's Pose with Lat Reach: 3 mins (90s per side)",
-            "Cat-Cow to Thread the Needle: 4 mins (10 Cat-Cows + 90s per side thread needle)",
-            "Downward Dog Heel Pedals: 3 mins (Open tight calves & Achilles)"
-          ]
-        },
-        {
-          name: "Phase 2: Dynamic Hip & Ankle Opener (15 Mins)",
-          exercises: [
-            "World's Greatest Stretch w/ T-Spine Reach: 5 slow reps/side (hold lunges 5s)",
-            "Low Lunge to Half Splits Flow: 5 mins (10 dynamic transitions/leg)",
-            "Garland Pose / Deep Squat Hold: 5 mins (Shift weight side-to-side)"
-          ]
-        },
-        {
-          name: "Phase 3: Deep Yin Holds (25 Mins)",
-          exercises: [
-            "Pigeon Pose: 3 mins per side (Gluteus medius & outer hip)",
-            "Frog Pose: 4 mins (Adductor/groin stretch)",
-            "Lying Hero Pose or Supine Quad Stretch: 4 mins",
-            "Puppy Pose / Melting Heart: 3 mins (Unlocks chest & t-spine)",
-            "Reclined Spinal Twist: 4 mins (2 mins per side for lumbar spine)"
-          ]
-        },
-        {
-          name: "Phase 4: Parasympathetic Down-Regulation (10 Mins)",
-          exercises: [
-            "Legs-Up-The-Wall Pose (Savasana): 10 mins (4s inhale / 6s exhale)"
-          ]
-        }
-      ]
-    },
-    pmSession: {
-      name: "Secondary PM: Complete Rest",
-      goal: "Rest and recover for Monday's Upper Body Strength session.",
-      activity: "recovery",
-      duration: 0,
-      intensity: "low",
-      calories: 0,
-      sections: [
-        {
-          name: "Full Rest",
-          exercises: ["Complete rest."]
-        }
-      ]
-    }
-  }
-];
+import { PLAN_WEEKS, phases, getPlanWeek, getPhaseIndex, getWeekSchedule, localDateString } from '../workoutPlan';
 
 const getDayOfWeekIndex = () => {
   const day = new Date().getDay(); // 0 is Sunday, 1 is Monday...
@@ -486,22 +23,14 @@ function FitnessTab({
   
   const [checkedExercises, setCheckedExercises] = useState(() => {
     try {
-      const saved = localStorage.getItem('athena-kickboxing-split-checks');
+      const saved = localStorage.getItem('athena-return-plan-checks');
       return saved ? JSON.parse(saved) : {};
     } catch (e) {
       return {};
     }
   });
 
-  const [fitForm, setFitForm] = useState({
-    date: new Date().toISOString().split('T')[0],
-    activity_type: 'lift',
-    duration_minutes: '60',
-    distance_km: '',
-    calories_burned: '500',
-    intensity: 'high',
-    notes: ''
-  });
+  const [sessionMinutes, setSessionMinutes] = useState('60');
 
   const [healthForm, setHealthForm] = useState({
     date: new Date().toISOString().split('T')[0],
@@ -534,41 +63,44 @@ function FitnessTab({
   });
 
   useEffect(() => {
-    localStorage.setItem('athena-kickboxing-split-checks', JSON.stringify(checkedExercises));
+    localStorage.setItem('athena-return-plan-checks', JSON.stringify(checkedExercises));
   }, [checkedExercises]);
 
-  const handleExerciseCheck = (dayIdx, sessionType, exKey, val) => {
-    setCheckedExercises(prev => ({
-      ...prev,
-      [`${dayIdx}-${sessionType}-${exKey}`]: val
-    }));
+  const planWeek = getPlanWeek();
+  const phaseIdx = getPhaseIndex(planWeek);
+  const phase = phases[phaseIdx];
+  const weekSchedule = getWeekSchedule(planWeek);
+  const currentDay = weekSchedule[selectedDayIdx];
+  const isRestDay = currentDay.exercises.length === 0;
+  const todayIdx = getDayOfWeekIndex();
+
+  // Keyed by plan week so checkboxes start clean every week.
+  const checkKey = (exIdx) => `w${planWeek}-${selectedDayIdx}-${exIdx}`;
+
+  const handleExerciseCheck = (exIdx, val) => {
+    setCheckedExercises(prev => ({ ...prev, [checkKey(exIdx)]: val }));
   };
 
-  const handleLogSession = async (dayIdx, sessionType) => {
-    const day = weeklySplit[dayIdx];
-    const session = sessionType === 'am' ? day.amSession : day.pmSession;
-    if (!session || session.duration === 0) return;
+  const handleLogSession = async () => {
+    const minutes = parseInt(sessionMinutes, 10);
+    if (isRestDay) return;
+    if (!(minutes > 0)) {
+      showToast("Enter how many minutes you trained.", "error");
+      return;
+    }
 
-    let exercisesText = [];
-    session.sections.forEach((sec, sIdx) => {
-      sec.exercises.forEach((ex, eIdx) => {
-        if (checkedExercises[`${dayIdx}-${sessionType}-${sIdx}-${eIdx}`]) {
-          exercisesText.push(ex);
-        }
-      });
-    });
-
-    const notesStr = `[Workout_Routine.pdf] ${session.name}. ` +
-      (exercisesText.length > 0 ? `Completed: ${exercisesText.join(' | ')}.` : `Goal: ${session.goal}`);
+    const completed = currentDay.exercises.filter((_, i) => checkedExercises[checkKey(i)]);
+    const notes = `[Week ${planWeek}] ${currentDay.title}. ` +
+      (completed.length > 0 ? `Completed: ${completed.join(' | ')}.` : `Goal: ${currentDay.goal}`);
 
     const payload = {
-      date: fitForm.date || new Date().toISOString().split('T')[0],
-      activity_type: session.activity,
-      duration_minutes: session.duration,
+      date: localDateString(),
+      activity_type: 'lift',
+      duration_minutes: minutes,
       distance_km: null,
-      calories_burned: session.calories,
-      intensity: session.intensity,
-      notes: notesStr
+      calories_burned: null,
+      intensity: 'medium',
+      notes
     };
 
     try {
@@ -577,18 +109,17 @@ function FitnessTab({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       }).then(r => r.json());
-      
+
       if (res.status === 'success') {
-        showToast(`Logged ${session.name} to Athena!`, "success");
+        showToast(`Logged ${currentDay.title} to Athena!`, "success");
         fetchAllData();
+      } else {
+        showToast("Could not log session.", "error");
       }
     } catch (err) {
       showToast("Error logging session: " + err, "error");
     }
   };
-
-  const currentDay = weeklySplit[selectedDayIdx];
-  const todayIdx = getDayOfWeekIndex();
 
   if (!fitnessData || !healthData || !mealsData || !mindfulnessData) return null;
 
@@ -598,7 +129,7 @@ function FitnessTab({
         <h1 className="page-title">Health</h1>
         <div className="page-header-meta">
           <p className="page-subtitle">Training program</p>
-          <span style={{ fontSize: 'var(--text-xs)', color: 'var(--accent-green)' }}>TODAY: {weeklySplit[todayIdx].dayName.toUpperCase()}</span>
+          <span style={{ fontSize: 'var(--text-xs)', color: 'var(--accent-green)' }}>TODAY: {weekSchedule[todayIdx].dayName.toUpperCase()}</span>
         </div>
       </header>
 
@@ -609,7 +140,7 @@ function FitnessTab({
           onClick={() => setHealthSubTab('split')}
           style={{ padding: '0.5rem 1rem', background: healthSubTab === 'split' ? 'color-mix(in srgb, var(--color-success) 10%, transparent)' : 'transparent', border: 'none', borderBottom: healthSubTab === 'split' ? '2px solid var(--accent-green)' : 'none', color: healthSubTab === 'split' ? 'var(--accent-green)' : 'var(--text-muted)', cursor: 'pointer' }}
         >
-          Dual session split
+          Weekly plan
         </button>
         <button 
           className={`health-subtab-btn ${healthSubTab === 'overload' ? 'active' : ''}`}
@@ -634,12 +165,12 @@ function FitnessTab({
         </button>
       </div>
 
-      {/* SUBTAB 1: DUAL SESSION SPLIT */}
+      {/* SUBTAB 1: WEEKLY PLAN */}
       {healthSubTab === 'split' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           {/* Day Selector Buttons */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '0.5rem' }}>
-            {weeklySplit.map((day, idx) => {
+            {weekSchedule.map((day, idx) => {
               const isToday = idx === todayIdx;
               const isSelected = idx === selectedDayIdx;
               return (
@@ -660,7 +191,7 @@ function FitnessTab({
                 >
                   <div style={{ fontWeight: 'bold' }}>{day.dayName.substring(0, 3).toUpperCase()}</div>
                   <div style={{ fontSize: 'var(--text-xs)', opacity: 0.8, marginTop: '0.2rem' }}>
-                    {idx === 0 ? "Upper A" : idx === 1 ? "Kickbox" : idx === 2 ? "Lower A" : idx === 3 ? "Rest" : idx === 4 ? "Upper B" : idx === 5 ? "Lower B" : "Yoga"}
+                    {day.short}
                   </div>
                   {isToday && (
                     <span style={{ position: 'absolute', top: '4px', right: '4px', width: '6px', height: '6px', background: 'var(--accent-yellow)', borderRadius: '50%' }} />
@@ -676,7 +207,7 @@ function FitnessTab({
               <div>
                 <h3 className="panel-title" style={{ fontSize: 'var(--text-lg)', color: 'var(--accent-green)' }}>{currentDay.dayName}: {currentDay.title}</h3>
                 <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', margin: '0.2rem 0 0 0' }}>
-                  Structure: AM Non-Negotiable Anchor + PM Complementary Session (Low-CNS)
+                  Week {planWeek} of {PLAN_WEEKS} · {phase.name} · {phase.dates}
                 </p>
               </div>
               <span className="badge badge-success" style={{ fontFamily: 'inherit' }}>
@@ -685,104 +216,41 @@ function FitnessTab({
             </div>
           </div>
 
-          {/* AM & PM Dual Session Cards */}
-          <div className="grid-2col">
-            {/* AM Primary Session Card */}
-            <div className="glass-panel" style={{ border: '1px solid var(--accent-cyan)' }}>
-              <div className="panel-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--surface-2)' }}>
-                <h4 className="panel-title" style={{ color: 'var(--accent-cyan)', fontSize: 'var(--text-sm)' }}>
-                  {currentDay.amSession.name}
-                </h4>
-                <button 
-                  onClick={() => handleLogSession(selectedDayIdx, 'am')}
-                  className="btn-primary" 
-                  style={{ padding: '0.25rem 0.6rem', fontSize: 'var(--text-xs)', fontWeight: 'bold' }}
-                >
-                  LOG AM WORKOUT
-                </button>
-              </div>
-              <div className="panel-content" style={{ padding: '1rem' }}>
-                <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', fontStyle: 'italic', marginBottom: '1rem', borderBottom: '1px solid var(--border-glass)', paddingBottom: '0.5rem' }}>
-                  <strong>Goal:</strong> {currentDay.amSession.goal}
-                </p>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                  {currentDay.amSession.sections.map((sec, sIdx) => (
-                    <div key={sIdx}>
-                      <h5 style={{ fontSize: 'var(--text-xs)', color: 'var(--accent-yellow)', marginBottom: '0.4rem', fontFamily: 'inherit' }}>{sec.name}</h5>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                        {sec.exercises.map((ex, eIdx) => {
-                          const exKey = `${sIdx}-${eIdx}`;
-                          const isChecked = !!checkedExercises[`${selectedDayIdx}-am-${exKey}`];
-                          return (
-                            <label key={eIdx} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', fontSize: 'var(--text-xs)', cursor: 'pointer' }}>
-                              <input 
-                                type="checkbox" 
-                                checked={isChecked} 
-                                onChange={e => handleExerciseCheck(selectedDayIdx, 'am', exKey, e.target.checked)}
-                                style={{ marginTop: '0.2rem', accentColor: 'var(--accent-cyan)' }}
-                              />
-                              <span style={{ color: isChecked ? 'var(--text-muted)' : 'var(--text-primary)', textDecoration: isChecked ? 'line-through' : 'none' }}>
-                                {ex}
-                              </span>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* PM Secondary Session Card */}
-            <div className="glass-panel" style={{ border: '1px solid var(--text-secondary)' }}>
-              <div className="panel-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--surface-2)' }}>
-                <h4 className="panel-title" style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>
-                  {currentDay.pmSession.name}
-                </h4>
-                {currentDay.pmSession.duration > 0 && (
-                  <button 
-                    onClick={() => handleLogSession(selectedDayIdx, 'pm')}
-                    className="btn-primary" 
-                    style={{ padding: '0.25rem 0.6rem', fontSize: 'var(--text-xs)', fontWeight: 'bold' }}
-                  >
-                    LOG PM WORKOUT
+          <div className="glass-panel" style={{ border: '1px solid var(--accent-cyan)' }}>
+            <div className="panel-header" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', justifyContent: 'space-between', alignItems: 'center', background: 'var(--surface-2)' }}>
+              <h4 className="panel-title" style={{ color: 'var(--accent-cyan)', fontSize: 'var(--text-sm)' }}>{currentDay.title}</h4>
+              {!isRestDay && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: 'var(--text-xs)' }}>
+                    <input type="number" min="1" className="form-input" value={sessionMinutes} onChange={e => setSessionMinutes(e.target.value)} style={{ width: '4.5rem' }} />
+                    min
+                  </label>
+                  <button onClick={handleLogSession} className="btn-primary" style={{ padding: '0.25rem 0.6rem', fontSize: 'var(--text-xs)', fontWeight: 'bold' }}>
+                    Log workout
                   </button>
-                )}
-              </div>
-              <div className="panel-content" style={{ padding: '1rem' }}>
-                <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', fontStyle: 'italic', marginBottom: '1rem', borderBottom: '1px solid var(--border-glass)', paddingBottom: '0.5rem' }}>
-                  <strong>Goal:</strong> {currentDay.pmSession.goal}
-                </p>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                  {currentDay.pmSession.sections.map((sec, sIdx) => (
-                    <div key={sIdx}>
-                      <h5 style={{ fontSize: 'var(--text-xs)', color: 'var(--accent-pink)', marginBottom: '0.4rem', fontFamily: 'inherit' }}>{sec.name}</h5>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                        {sec.exercises.map((ex, eIdx) => {
-                          const exKey = `${sIdx}-${eIdx}`;
-                          const isChecked = !!checkedExercises[`${selectedDayIdx}-pm-${exKey}`];
-                          return (
-                            <label key={eIdx} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', fontSize: 'var(--text-xs)', cursor: 'pointer' }}>
-                              <input 
-                                type="checkbox" 
-                                checked={isChecked} 
-                                onChange={e => handleExerciseCheck(selectedDayIdx, 'pm', exKey, e.target.checked)}
-                                style={{ marginTop: '0.2rem', accentColor: 'var(--text-secondary)' }}
-                              />
-                              <span style={{ color: isChecked ? 'var(--text-muted)' : 'var(--text-primary)', textDecoration: isChecked ? 'line-through' : 'none' }}>
-                                {ex}
-                              </span>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
                 </div>
+              )}
+            </div>
+            <div className="panel-content" style={{ padding: '1rem' }}>
+              <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginBottom: isRestDay ? 0 : '1rem' }}>
+                <strong>Goal:</strong> {currentDay.goal}
+              </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                {currentDay.exercises.map((ex, i) => {
+                  const isChecked = !!checkedExercises[checkKey(i)];
+                  return (
+                    <label key={ex} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', fontSize: 'var(--text-xs)', cursor: 'pointer' }}>
+                      <input type="checkbox" checked={isChecked} onChange={e => handleExerciseCheck(i, e.target.checked)} style={{ marginTop: '0.2rem', accentColor: 'var(--accent-cyan)' }} />
+                      <span style={{ color: isChecked ? 'var(--text-muted)' : 'var(--text-primary)', textDecoration: isChecked ? 'line-through' : 'none' }}>{ex}</span>
+                    </label>
+                  );
+                })}
               </div>
+              {!isRestDay && (
+                <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', margin: '1rem 0 0 0' }}>
+                  Bad day? Do the first two lifts. It counts. Missed a session? Do it next; don't double up.
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -796,7 +264,7 @@ function FitnessTab({
               The Double Progression System & Auto-Regulation Strategy
             </h3>
             <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', lineHeight: '1.5' }}>
-              Designed for experienced lifters returning after a break. Instead of trying to add weight every week (which leads to plateaus and joint fatigue), follow this two-phase cycle.
+              Start with weights you can lift cleanly today, not a percentage of an old max. Add reps or load only when every set hits its target with good form.
             </p>
           </div>
 
@@ -842,87 +310,67 @@ function FitnessTab({
                 <h4 className="panel-title" style={{ fontSize: 'var(--text-sm)' }}>RIR & Fatigue Management Timeline</h4>
               </div>
               <div className="panel-content" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                <div style={{ background: 'rgba(0,0,0,0.2)', padding: '0.75rem', borderRadius: '4px', border: '1px solid var(--border-glass)' }}>
-                  <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'bold', color: 'var(--accent-green)' }}>WEEKS 1–3 (RIR 2–3)</span>
-                  <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', margin: '0.2rem 0 0 0' }}>
-                    Leave 2–3 clean reps in the tank on every set. Rebuilds tendon capacity and prevents debilitating soreness.
-                  </p>
-                </div>
-                <div style={{ background: 'rgba(0,0,0,0.2)', padding: '0.75rem', borderRadius: '4px', border: '1px solid var(--border-glass)' }}>
-                  <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'bold', color: 'var(--accent-yellow)' }}>WEEKS 4–5 (RIR 1–2)</span>
-                  <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', margin: '0.2rem 0 0 0' }}>
-                    Push closer to technical failure on your final work set of each movement.
-                  </p>
-                </div>
-                <div style={{ background: 'rgba(0,0,0,0.2)', padding: '0.75rem', borderRadius: '4px', border: '1px solid var(--border-glass)' }}>
-                  <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'bold', color: 'var(--text-secondary)' }}>Week 6 (deload)</span>
-                  <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', margin: '0.2rem 0 0 0' }}>
-                    Cut total weight by 20% and set volume by half to allow joints and nervous system to supercompensate.
-                  </p>
-                </div>
+                {phases.map((p, i) => (
+                  <div key={p.weeks} style={{ background: 'rgba(0,0,0,0.2)', padding: '0.75rem', borderRadius: '4px', border: i === phaseIdx ? '1px solid var(--accent-green)' : '1px solid var(--border-glass)' }}>
+                    <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'bold', color: i === phaseIdx ? 'var(--accent-green)' : 'var(--text-secondary)' }}>{p.weeks} · {p.name}</span>
+                    <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', margin: '0.2rem 0 0 0' }}>{p.effort}</p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* SUBTAB 3: DUAL-SESSION NUTRITION & TIMELINE */}
+      {/* SUBTAB 3: NUTRITION */}
       {healthSubTab === 'nutrition' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           {/* Daily Macronutrient & Hydration Targets Banner */}
           <div className="grid-4col">
             <div className="glass-panel" style={{ padding: '0.75rem', }}>
               <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', fontFamily: 'inherit' }}>Daily protein</span>
-              <h3 style={{ margin: '0.2rem 0 0 0', color: 'var(--accent-green)', fontSize: 'var(--text-lg)' }}>180–200g</h3>
-              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>1.0g per lb (Muscle repair & striking)</span>
+              <h3 style={{ margin: '0.2rem 0 0 0', color: 'var(--accent-green)', fontSize: 'var(--text-lg)' }}>1.6–2.2 g/kg</h3>
+              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>Per kg of body weight</span>
             </div>
             <div className="glass-panel" style={{ padding: '0.75rem', }}>
               <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', fontFamily: 'inherit' }}>Daily carbs</span>
-              <h3 style={{ margin: '0.2rem 0 0 0', color: 'var(--accent-yellow)', fontSize: 'var(--text-lg)' }}>270–360g</h3>
-              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>1.5-2.0g per lb (Heavy glycogen fuel)</span>
+              <h3 style={{ margin: '0.2rem 0 0 0', color: 'var(--accent-yellow)', fontSize: 'var(--text-lg)' }}>4–6 g/kg</h3>
+              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>Fuels training</span>
             </div>
             <div className="glass-panel" style={{ padding: '0.75rem', }}>
-              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', fontFamily: 'inherit' }}>Healthy fats</span>
-              <h3 style={{ margin: '0.2rem 0 0 0', color: 'var(--accent-pink)', fontSize: 'var(--text-lg)' }}>60–80g</h3>
-              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>0.35-0.4g per lb (Joints & hormones)</span>
+              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', fontFamily: 'inherit' }}>Daily fat</span>
+              <h3 style={{ margin: '0.2rem 0 0 0', color: 'var(--accent-pink)', fontSize: 'var(--text-lg)' }}>1–1.2 g/kg</h3>
+              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>Per kg of body weight</span>
             </div>
             <div className="glass-panel" style={{ padding: '0.75rem', }}>
-              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', fontFamily: 'inherit' }}>Hydration rule</span>
-              <h3 style={{ margin: '0.2rem 0 0 0', color: 'var(--accent-cyan)', fontSize: 'var(--text-lg)' }}>128 oz (1 Gal)</h3>
-              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>+1-2 Electrolyte packets Tue/Sat</span>
+              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', fontFamily: 'inherit' }}>Calories</span>
+              <h3 style={{ margin: '0.2rem 0 0 0', color: 'var(--accent-cyan)', fontSize: 'var(--text-lg)' }}>Maintenance, then +5%</h3>
+              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>Surplus from week 3, if very lean</span>
             </div>
           </div>
 
           <div className="grid-2col">
-            {/* Meal Timeline */}
+            {/* Fueling rules */}
             <div className="glass-panel">
               <div className="panel-header">
-                <h4 className="panel-title" style={{ fontSize: 'var(--text-sm)' }}>Dual-Session Daily Fueling Timeline</h4>
+                <h4 className="panel-title" style={{ fontSize: 'var(--text-sm)' }}>Fueling rules</h4>
               </div>
               <div className="panel-content" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: 'var(--text-xs)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.5rem', borderBottom: '1px solid var(--border-glass)' }}>
-                  <span style={{ color: 'var(--accent-yellow)', fontWeight: 'bold' }}>5:30 AM — Pre-AM Fast Fuel</span>
-                  <span>1 Banana or Sourdough + Honey + 16 oz Electrolyte Water</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
+                  <span style={{ color: 'var(--accent-green)', fontWeight: 'bold' }}>Through the day</span>
+                  <span style={{ textAlign: 'right' }}>Protein every 3–4 hours</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.5rem', borderBottom: '1px solid var(--border-glass)' }}>
-                  <span style={{ color: 'var(--accent-green)', fontWeight: 'bold' }}>7:30 AM — Post-AM Breakfast</span>
-                  <span>3-4 Egg scramble + Spinach + Oatmeal + Berries + Whey</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
+                  <span style={{ color: 'var(--accent-green)', fontWeight: 'bold' }}>Before training</span>
+                  <span style={{ textAlign: 'right' }}>Eat 1–3 hours before instead of training fasted</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.5rem', borderBottom: '1px solid var(--border-glass)' }}>
-                  <span style={{ color: 'var(--accent-cyan)', fontWeight: 'bold' }}>12:30 PM — Balanced Lunch</span>
-                  <span>6-8 oz Chicken/Turkey + 1.5c Jasmine Rice/Sweet Potato + Broccoli</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
+                  <span style={{ color: 'var(--accent-green)', fontWeight: 'bold' }}>Weight</span>
+                  <span style={{ textAlign: 'right' }}>Aim for +0.25–0.5% of body weight a week</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.5rem', borderBottom: '1px solid var(--border-glass)' }}>
-                  <span style={{ color: 'var(--text-secondary)', fontWeight: 'bold' }}>4:30 PM — Pre-PM Snack</span>
-                  <span>Rice cakes + Peanut Butter + Banana OR Greek Yogurt + Granola</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.5rem', borderBottom: '1px solid var(--border-glass)' }}>
-                  <span style={{ color: 'var(--accent-pink)', fontWeight: 'bold' }}>7:00 PM — Post-PM Dinner</span>
-                  <span>6-8 oz Salmon or Steak + Sweet Potato + Green Salad w/ Avocado Oil</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)', fontWeight: 'bold' }}>9:30 PM — Pre-Bed Recovery</span>
-                  <span>1 cup Cottage Cheese OR Casein Shake + Almond Butter</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
+                  <span style={{ color: 'var(--accent-green)', fontWeight: 'bold' }}>Run-down or sore over 72 hours</span>
+                  <span style={{ textAlign: 'right' }}>Eat more before changing the split</span>
                 </div>
               </div>
             </div>
@@ -1109,7 +557,7 @@ function FitnessTab({
                         <div className="item-meta">
                           <span className="item-title" style={{ fontSize: 'var(--text-xs)', fontWeight: 'bold' }}>{wk.activity_type.toUpperCase()}</span>
                           <span className="item-subtitle" style={{ fontSize: 'var(--text-xs)' }}>
-                            {wk.date} • {wk.duration_minutes} mins • {wk.calories_burned} kcal
+                            {wk.date} • {wk.duration_minutes} mins{wk.calories_burned != null ? ` • ${wk.calories_burned} kcal` : ''}
                           </span>
                           {wk.notes && <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', display: 'block', marginTop: '0.1rem' }}>{wk.notes}</span>}
                         </div>
