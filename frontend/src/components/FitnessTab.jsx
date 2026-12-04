@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-import { PLAN_WEEKS, phases, getPlanWeek, getPhaseIndex, getWeekSchedule, localDateString } from '../workoutPlan';
+import { PLAN_WEEKS, phases, getPlanWeek, getPhaseIndex, getWeekSchedule, localDateString, findLoggedSession, completedFromNotes } from '../workoutPlan';
 
 const getDayOfWeekIndex = () => {
   const day = new Date().getDay(); // 0 is Sunday, 1 is Monday...
@@ -31,6 +31,7 @@ function FitnessTab({
   });
 
   const [sessionMinutes, setSessionMinutes] = useState('60');
+  const [showDoneExercises, setShowDoneExercises] = useState(false);
 
   const [healthForm, setHealthForm] = useState({
     date: new Date().toISOString().split('T')[0],
@@ -74,6 +75,16 @@ function FitnessTab({
   const isRestDay = currentDay.exercises.length === 0;
   const todayIdx = getDayOfWeekIndex();
 
+  // Local date of a day in the current week (Monday = 0).
+  const dateOfDay = (idx) => {
+    const d = new Date();
+    d.setDate(d.getDate() + idx - todayIdx);
+    return localDateString(d);
+  };
+  const loggedByDay = weekSchedule.map((_, idx) => findLoggedSession(fitnessData?.logs, dateOfDay(idx)));
+  const loggedSession = loggedByDay[selectedDayIdx];
+  const loggedExercises = loggedSession ? completedFromNotes(loggedSession.notes) : [];
+
   // Keyed by plan week so checkboxes start clean every week.
   const checkKey = (exIdx) => `w${planWeek}-${selectedDayIdx}-${exIdx}`;
 
@@ -94,7 +105,7 @@ function FitnessTab({
       (completed.length > 0 ? `Completed: ${completed.join(' | ')}.` : `Goal: ${currentDay.goal}`);
 
     const payload = {
-      date: localDateString(),
+      date: dateOfDay(selectedDayIdx),
       activity_type: 'lift',
       duration_minutes: minutes,
       distance_km: null,
@@ -173,10 +184,12 @@ function FitnessTab({
             {weekSchedule.map((day, idx) => {
               const isToday = idx === todayIdx;
               const isSelected = idx === selectedDayIdx;
+              const isDone = Boolean(loggedByDay[idx]);
               return (
                 <button
                   key={idx}
-                  onClick={() => setSelectedDayIdx(idx)}
+                  onClick={() => { setSelectedDayIdx(idx); setShowDoneExercises(false); }}
+                  aria-label={`${day.dayName}: ${day.title}${isDone ? ', done' : ''}`}
                   className={`btn-secondary day-select-btn ${isSelected ? 'active' : ''}`}
                   style={{
                     '--day-btn-color': isSelected ? 'var(--accent-green)' : isToday ? 'var(--accent-yellow)' : 'var(--text-primary)',
@@ -193,6 +206,9 @@ function FitnessTab({
                   <div style={{ fontSize: 'var(--text-xs)', opacity: 0.8, marginTop: '0.2rem' }}>
                     {day.short}
                   </div>
+                  {isDone && (
+                    <span className="material-symbols-outlined" aria-hidden="true" style={{ position: 'absolute', top: '2px', left: '4px', fontSize: 'var(--text-sm)', color: 'var(--accent-green)' }}>check_circle</span>
+                  )}
                   {isToday && (
                     <span style={{ position: 'absolute', top: '4px', right: '4px', width: '6px', height: '6px', background: 'var(--accent-yellow)', borderRadius: '50%' }} />
                   )}
@@ -219,7 +235,12 @@ function FitnessTab({
           <div className="glass-panel" style={{ border: '1px solid var(--accent-cyan)' }}>
             <div className="panel-header" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', justifyContent: 'space-between', alignItems: 'center', background: 'var(--surface-2)' }}>
               <h4 className="panel-title" style={{ color: 'var(--accent-cyan)', fontSize: 'var(--text-sm)' }}>{currentDay.title}</h4>
-              {!isRestDay && (
+              {loggedSession ? (
+                <span className="badge badge-success" style={{ fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                  <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: 'var(--text-sm)' }}>check_circle</span>
+                  Done
+                </span>
+              ) : !isRestDay && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: 'var(--text-xs)' }}>
                     <input type="number" min="1" className="form-input" value={sessionMinutes} onChange={e => setSessionMinutes(e.target.value)} style={{ width: '4.5rem' }} />
@@ -232,24 +253,56 @@ function FitnessTab({
               )}
             </div>
             <div className="panel-content" style={{ padding: '1rem' }}>
-              <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginBottom: isRestDay ? 0 : '1rem' }}>
-                <strong>Goal:</strong> {currentDay.goal}
-              </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                {currentDay.exercises.map((ex, i) => {
-                  const isChecked = !!checkedExercises[checkKey(i)];
-                  return (
-                    <label key={ex} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', fontSize: 'var(--text-xs)', cursor: 'pointer' }}>
-                      <input type="checkbox" checked={isChecked} onChange={e => handleExerciseCheck(i, e.target.checked)} style={{ marginTop: '0.2rem', accentColor: 'var(--accent-cyan)' }} />
-                      <span style={{ color: isChecked ? 'var(--text-muted)' : 'var(--text-primary)', textDecoration: isChecked ? 'line-through' : 'none' }}>{ex}</span>
-                    </label>
-                  );
-                })}
-              </div>
-              {!isRestDay && (
-                <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', margin: '1rem 0 0 0' }}>
-                  Bad day? Do the first two lifts. It counts. Missed a session? Do it next; don't double up.
+              {loggedSession ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                    <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: '2rem', color: 'var(--accent-green)' }}>task_alt</span>
+                    <div>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--text-primary)' }}>Workout complete</p>
+                      <p style={{ margin: '0.15rem 0 0 0', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>
+                        {[
+                          loggedSession.duration_minutes && `${loggedSession.duration_minutes} min`,
+                          !isRestDay && loggedExercises.length > 0 && `${loggedExercises.length} of ${currentDay.exercises.length} exercises`,
+                          isRestDay && loggedSession.activity_type
+                        ].filter(Boolean).join(' · ')}
+                      </p>
+                    </div>
+                  </div>
+                  {currentDay.exercises.length > 0 && (
+                    <>
+                      <button type="button" className="btn-secondary" onClick={() => setShowDoneExercises(v => !v)} aria-expanded={showDoneExercises} style={{ alignSelf: 'flex-start', padding: '0.25rem 0.6rem', fontSize: 'var(--text-xs)' }}>
+                        {showDoneExercises ? 'Hide exercises' : 'Show exercises'}
+                      </button>
+                      {showDoneExercises && (
+                        <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+                          {currentDay.exercises.map(ex => <li key={ex}>{ex}</li>)}
+                        </ul>
+                      )}
+                    </>
+                  )}
+                </div>
+              ) : (
+              <>
+                <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginBottom: isRestDay ? 0 : '1rem' }}>
+                  <strong>Goal:</strong> {currentDay.goal}
                 </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  {currentDay.exercises.map((ex, i) => {
+                    const isChecked = !!checkedExercises[checkKey(i)];
+                    return (
+                      <label key={ex} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', fontSize: 'var(--text-xs)', cursor: 'pointer' }}>
+                        <input type="checkbox" checked={isChecked} onChange={e => handleExerciseCheck(i, e.target.checked)} style={{ marginTop: '0.2rem', accentColor: 'var(--accent-cyan)' }} />
+                        <span style={{ color: isChecked ? 'var(--text-muted)' : 'var(--text-primary)', textDecoration: isChecked ? 'line-through' : 'none' }}>{ex}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+                {!isRestDay && (
+                  <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', margin: '1rem 0 0 0' }}>
+                    Bad day? Do the first two lifts. It counts. Missed a session? Do it next; don't double up.
+                  </p>
+                )}
+              </>
               )}
             </div>
           </div>

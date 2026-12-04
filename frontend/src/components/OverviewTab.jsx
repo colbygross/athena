@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { HABITS, formatLocalDate } from '../constants';
 import { parseDailyBrief } from './BriefPanel';
 import QuickLog from './QuickLog';
+import { findLoggedSession } from '../workoutPlan';
 import { PrivacyToggle } from './PrivacyToggle';
 
 const PRIORITY_RANK = { high: 0, medium: 1, low: 2 };
@@ -45,6 +46,7 @@ function OverviewTab({
   overviewData,
   tasksData,
   calendarData,
+  fitnessData,
   selectedBrief,
   dailyBriefsList,
   dataError,
@@ -79,7 +81,8 @@ function OverviewTab({
   const briefs = dailyBriefsList || [];
   const briefIsToday = selectedBrief?.date === today;
   const workout = briefIsToday ? parseDailyBrief(selectedBrief.content)?.workout : null;
-  const hasWorkout = Boolean(workout?.routine);
+  const loggedWorkout = findLoggedSession(fitnessData?.logs, today);
+  const hasWorkout = Boolean(workout?.routine) || Boolean(loggedWorkout);
   const tomorrowBriefReady = !briefs.some(b => b.date === today) && briefs.some(b => b.date > today);
 
   const todaysHabits = overviewData?.todays_habits || [];
@@ -184,19 +187,38 @@ function OverviewTab({
               {hasWorkout && (
                 <section className="today-workout" aria-labelledby="today-workout-heading">
                   <h3 id="today-workout-heading" className="overview-heading">Workout</h3>
-                  <p className="today-workout-routine">{workout.routine}</p>
-                  {workout.exercises.length > 0 && (
-                    <ul className="today-list">
-                      {workout.exercises.map((ex, idx) => (
-                        <li key={idx} className={`today-exercise ${ex.completed ? 'is-done' : ''}`}>
-                          <span className="material-symbols-outlined" aria-hidden="true">
-                            {ex.completed ? 'check_box' : 'check_box_outline_blank'}
-                          </span>
-                          <span>{ex.name}</span>
-                          {ex.completed && <span className="sr-only">(done)</span>}
-                        </li>
-                      ))}
-                    </ul>
+                  {loggedWorkout ? (
+                    <div className="today-workout-done">
+                      <span className="material-symbols-outlined" aria-hidden="true">task_alt</span>
+                      <div>
+                        <p className="today-workout-routine">{workout?.routine || 'Workout'}: done</p>
+                        <p className="today-meta">
+                          {[
+                            loggedWorkout.duration_minutes && `${loggedWorkout.duration_minutes} min`,
+                            loggedWorkout.activity_type !== 'lift' && loggedWorkout.activity_type,
+                          ].filter(Boolean).join(' • ') || 'Logged'}
+                          {' • '}
+                          <button type="button" className="overview-text-button" onClick={() => setActiveTab('fitness')}>View in Health</button>
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="today-workout-routine">{workout.routine}</p>
+                      {workout.exercises.length > 0 && (
+                        <ul className="today-list">
+                          {workout.exercises.map((ex, idx) => (
+                            <li key={idx} className={`today-exercise ${ex.completed ? 'is-done' : ''}`}>
+                              <span className="material-symbols-outlined" aria-hidden="true">
+                                {ex.completed ? 'check_box' : 'check_box_outline_blank'}
+                              </span>
+                              <span>{ex.name}</span>
+                              {ex.completed && <span className="sr-only">(done)</span>}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </>
                   )}
                 </section>
               )}

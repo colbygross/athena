@@ -760,6 +760,7 @@ function App() {
             overviewData={overviewData}
             tasksData={tasksData}
             calendarData={calendarData}
+            fitnessData={fitnessData}
             selectedBrief={selectedBrief}
             dailyBriefsList={dailyBriefsList}
             dataError={dataError}

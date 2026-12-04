@@ -129,3 +129,15 @@ export const getWeekSchedule = (week) => {
     ...(sessions[i] || { title: 'Rest', short: 'Rest', goal: 'Recover for the next session.', exercises: [] })
   }));
 };
+
+// The session logged on a local date ('YYYY-MM-DD'), preferring a lift. Null if nothing was logged.
+export const findLoggedSession = (logs, date) => {
+  const sameDay = (logs || []).filter(l => l.date === date);
+  return sameDay.find(l => l.activity_type === 'lift') || sameDay[0] || null;
+};
+
+// Exercises listed after "Completed:" in a logged session's notes.
+export const completedFromNotes = (notes) => {
+  const m = (notes || '').match(/Completed:\s*(.*?)\.?$/);
+  return m ? m[1].split(' | ').filter(Boolean) : [];
+};
