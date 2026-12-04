@@ -1,3 +1,4 @@
+import asyncio
 import os
 import re
 import sqlite3
@@ -22,6 +23,8 @@ import finance
 import mcp_server
 import oauth
 import privacy
+import notify
+import reminders
 
 
 # Initialize DB on startup
@@ -35,7 +38,11 @@ except Exception as e:
 async def lifespan(app):
     # The MCP server's session manager must run for as long as the app does.
     async with mcp_server.lifespan():
-        yield
+        reminder_task = asyncio.create_task(reminders.run_forever())
+        try:
+            yield
+        finally:
+            reminder_task.cancel()
 
 app = FastAPI(title="Life Organizer Dashboard API", lifespan=lifespan)
 
@@ -807,6 +814,17 @@ def get_fitness():
         raise HTTPException(status_code=500, detail=str(e))
     finally:
         conn.close()
+
+# --- NOTIFICATIONS ---
+@app.post("/api/notify/test")
+def send_test_notification():
+    if not notify.enabled():
+        raise HTTPException(status_code=400, detail="Notifications are off: NTFY_TOKEN is not set.")
+    try:
+        notify.send(notify.TOPIC_TASKS, "Athena test", "Notifications are working.", tags=["white_check_mark"])
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"ntfy error: {e}")
+    return {"status": "success"}
 
 @app.post("/api/fitness")
 def add_fitness(log: FitnessLogCreate):
