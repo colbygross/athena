@@ -3415,6 +3415,21 @@ h2, h3, h4, h5, h6 {
   color: var(--text-muted);
 }
 
+.today-workout-done {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.today-workout-done > .material-symbols-outlined {
+  font-size: 1.75rem;
+  color: var(--color-success);
+}
+
+.today-workout-done .today-workout-routine {
+  margin-bottom: 0.15rem;
+}
+
 .today-exercise.is-done {
   color: var(--text-muted);
   text-decoration: line-through;
