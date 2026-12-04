@@ -324,6 +324,14 @@ def init_db():
     );
     """)
     
+    # Push notifications already sent, keyed "YYYY-MM-DD:<reminder>" (see reminders.py)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS notifications_sent (
+        key TEXT PRIMARY KEY,
+        sent_at TEXT NOT NULL
+    );
+    """)
+
     # 8. tasks table
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS tasks (

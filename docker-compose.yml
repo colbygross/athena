@@ -31,3 +31,36 @@ services:
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       # Public origin for OAuth (the Tailscale Funnel URL), e.g. https://host.tailnet.ts.net
       - ATHENA_PUBLIC_URL=${ATHENA_PUBLIC_URL:-http://localhost:8000}
+      # Push notifications through the ntfy service below. Off unless NTFY_TOKEN is set.
+      - NTFY_URL=http://127.0.0.1:2586
+      - NTFY_TOKEN=${NTFY_TOKEN:-}
+      # Opened when a notification is tapped, e.g. the dashboard's tailnet URL.
+      - ATHENA_DASHBOARD_URL=${ATHENA_DASHBOARD_URL:-}
+      - NOTIFY_DIGEST_TIME=${NOTIFY_DIGEST_TIME:-08:00}
+      - NOTIFY_WORKOUT_TIME=${NOTIFY_WORKOUT_TIME:-17:30}
+      - NOTIFY_WORKOUT_LATE_TIME=${NOTIFY_WORKOUT_LATE_TIME:-20:30}
+
+  # Self-hosted push server for phone notifications. Listens only on archer's loopback;
+  # Tailscale Funnel exposes it at NTFY_BASE_URL so the phone can fetch messages.
+  # On iPhone, ntfy.sh only relays a wake-up with the message ID; the text stays here.
+  ntfy:
+    container_name: ntfy
+    image: binwiederhier/ntfy:latest
+    command: serve
+    restart: unless-stopped
+    user: "1000:1000"
+    network_mode: host
+    volumes:
+      - ./storage/ntfy:/var/lib/ntfy
+    environment:
+      - TZ=${TZ:-America/New_York}
+      - NTFY_BASE_URL=${NTFY_BASE_URL:-http://127.0.0.1:2586}
+      - NTFY_LISTEN_HTTP=127.0.0.1:2586
+      - NTFY_BEHIND_PROXY=true
+      - NTFY_UPSTREAM_BASE_URL=https://ntfy.sh
+      - NTFY_CACHE_FILE=/var/lib/ntfy/cache.db
+      - NTFY_CACHE_DURATION=24h
+      - NTFY_AUTH_FILE=/var/lib/ntfy/auth.db
+      - NTFY_AUTH_DEFAULT_ACCESS=deny-all
+      - NTFY_ENABLE_SIGNUP=false
+      - NTFY_ENABLE_LOGIN=true
