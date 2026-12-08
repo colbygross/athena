@@ -7,8 +7,8 @@ import json
 import os
 import urllib.request
 
-TOPIC_TASKS = os.environ.get("NTFY_TOPIC_TASKS", "athena-tasks")
-TOPIC_WORKOUT = os.environ.get("NTFY_TOPIC_WORKOUT", "athena-workout")
+# Every reminder goes to one topic, so the phone subscribes once.
+TOPIC = os.environ.get("NTFY_TOPIC", "athena-reminders")
 
 
 def _url():
