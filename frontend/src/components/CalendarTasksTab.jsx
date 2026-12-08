@@ -64,6 +64,17 @@ function CalendarTasksTab({
     return `${y}-${m}-${d}`;
   };
 
+  // Mobile badge: only events that haven't ended yet (times are local 'YYYY-MM-DD HH:MM').
+  const upcomingEventCount = useMemo(() => {
+    const n = new Date();
+    const nowStr = `${formatLocalDate(n)} ${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`;
+    return calendarData.filter(ev => {
+      const t = (ev.end_time || ev.start_time)?.replace('T', ' ');
+      // All-day events carry only a date: keep them through the end of that day.
+      return t && (t.length <= 10 ? t >= nowStr.slice(0, 10) : t.slice(0, 16) > nowStr);
+    }).length;
+  }, [calendarData]);
+
   const selectedDayStr = useMemo(() => {
     return formatLocalDate(selectedDay || new Date());
   }, [selectedDay]);
@@ -456,7 +467,7 @@ function CalendarTasksTab({
             className={`mobile-segmented-btn ${mobileTab === 'calendar' ? 'active' : ''}`}
             onClick={() => setMobileTab('calendar')}
           >
-            <span className="material-symbols-outlined" aria-hidden="true">calendar_month</span> Calendar ({calendarData.length})
+            <span className="material-symbols-outlined" aria-hidden="true">calendar_month</span> Calendar ({upcomingEventCount})
           </button>
           <button 
             className={`mobile-segmented-btn ${mobileTab === 'tasks' ? 'active' : ''}`}
