@@ -5,12 +5,13 @@ running next to `athena-prod` on archer.
 
 ## What gets sent
 
-| Reminder | When | Topic |
-|---|---|---|
-| Task digest: due today + overdue | `NOTIFY_DIGEST_TIME` (08:00), until noon | `athena-tasks` |
-| Workout not logged, on training days | `NOTIFY_WORKOUT_TIME` (17:30) | `athena-workout` |
-| Second workout nudge | `NOTIFY_WORKOUT_LATE_TIME` (20:30), until 23:00 | `athena-workout` |
+| Reminder | When |
+|---|---|
+| Task digest: due today + overdue | `NOTIFY_DIGEST_TIME` (08:00), until noon |
+| Workout not logged, on training days | `NOTIFY_WORKOUT_TIME` (17:30) |
+| Second workout nudge | `NOTIFY_WORKOUT_LATE_TIME` (20:30), until 23:00 |
 
+- Everything goes to one topic, `athena-reminders`.
 - Each reminder fires at most once a day (`notifications_sent` table).
 - Nothing is sent when there is nothing to say: no tasks are due, the workout is logged, or it's a rest day.
 - Tasks from private notes show as "Private task".
@@ -68,8 +69,7 @@ After the PR is merged and deployed (the ntfy container starts automatically):
 
 1. Install **ntfy** from the App Store and allow notifications.
 2. In Settings → Users, add `https://<host>:8443` with the `phone` login.
-3. Tap **+**, choose **Use another server**, enter `https://<host>:8443`, and subscribe to `athena-tasks`.
-4. Do the same for `athena-workout`.
+3. Tap **+**, choose **Use another server**, enter `https://<host>:8443`, and subscribe to `athena-reminders`.
 
 ## Changing times
 

@@ -821,7 +821,7 @@ def send_test_notification():
     if not notify.enabled():
         raise HTTPException(status_code=400, detail="Notifications are off: NTFY_TOKEN is not set.")
     try:
-        notify.send(notify.TOPIC_TASKS, "Athena test", "Notifications are working.", tags=["white_check_mark"])
+        notify.send(notify.TOPIC, "Athena test", "Notifications are working.", tags=["white_check_mark"])
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"ntfy error: {e}")
     return {"status": "success"}

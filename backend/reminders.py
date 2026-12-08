@@ -68,7 +68,7 @@ def _task_digest(conn, today):
         lines.append(f"{'⚠️ ' if r['due_date'] < today else '• '}{name}")
     if len(rows) > DIGEST_LIMIT:
         lines.append(f"+{len(rows) - DIGEST_LIMIT} more")
-    return {"topic": notify.TOPIC_TASKS, "title": title, "message": "\n".join(lines),
+    return {"topic": notify.TOPIC, "title": title, "message": "\n".join(lines),
             "priority": 4 if overdue else 3, "tags": ["clipboard"]}
 
 
@@ -81,7 +81,7 @@ def _workout_nudge(conn, today_date, late):
         return None
     message = "Still time tonight. Bad day? Do the first two lifts; it counts." if late \
         else "Not logged yet. Log it in Health when you're done."
-    return {"topic": notify.TOPIC_WORKOUT, "title": f"{session} not done", "message": message,
+    return {"topic": notify.TOPIC, "title": f"{session} not done", "message": message,
             "priority": 4, "tags": ["muscle"]}
 
 
