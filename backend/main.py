@@ -39,10 +39,12 @@ async def lifespan(app):
     # The MCP server's session manager must run for as long as the app does.
     async with mcp_server.lifespan():
         reminder_task = asyncio.create_task(reminders.run_forever())
+        gcal_task = asyncio.create_task(reminders.run_google_sync_forever())
         try:
             yield
         finally:
             reminder_task.cancel()
+            gcal_task.cancel()
 
 app = FastAPI(title="Life Organizer Dashboard API", lifespan=lifespan)
 
