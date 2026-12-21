@@ -134,3 +134,16 @@ async def run_forever(interval=60):
         except Exception as e:  # never let a bad send stop the loop
             print(f"Reminder check failed: {e}")
         await asyncio.sleep(interval)
+
+
+async def run_google_sync_forever(interval=900):
+    """Pull Google Calendar into Athena every `interval` seconds (default 15 minutes)."""
+    import agent
+    while True:
+        await asyncio.sleep(interval)
+        try:
+            await asyncio.to_thread(agent.sync_google_calendar_to_db)
+        except agent.GoogleCalendarNotConnected:
+            pass  # not connected yet; nothing to sync
+        except Exception as e:  # never let a failed sync stop the loop
+            print(f"Google Calendar sync failed: {e}")
