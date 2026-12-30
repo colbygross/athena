@@ -3,6 +3,7 @@ import pytest
 from datetime import datetime, timedelta
 import agent
 import database
+import workout_plan
 from run_nightly import run_nightly_pipeline
 
 TEST_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_nightly_dashboard.db")
@@ -16,29 +17,6 @@ def setup_isolation(monkeypatch, tmp_path):
     (temp_vault / "Daily_Briefs").mkdir(parents=True, exist_ok=True)
     (temp_vault / "04_Archives").mkdir(parents=True, exist_ok=True)
     (temp_vault / "02_Areas" / "Fitness").mkdir(parents=True, exist_ok=True)
-
-    # Seed workout routine
-    workout_md = temp_vault / "02_Areas" / "Fitness" / "Workout_Routine.md"
-    workout_md.write_text("""# Workout Regimen
-### Monday
-- Squat 3x5
-- Bench Press 3x5
-### Tuesday
-- Deadlift 1x5
-- Overhead Press 3x5
-### Wednesday
-- Rest Day
-### Thursday
-- Squat 3x5
-- Incline Press 3x8
-### Friday
-- Barbell Row 3x8
-- Pull-ups 3x10
-### Saturday
-- Cardio 30 mins
-### Sunday
-- Mobility & Stretch
-""", encoding="utf-8")
 
     monkeypatch.setattr(agent, "VAULT_DIR", str(temp_vault))
 
@@ -228,7 +206,8 @@ def test_generate_daily_brief_tomorrow(setup_isolation):
     assert "## 📋 Coming Up Next" in content
     assert "Read Documentation" in content
     assert "## 🏋️ Workout Routine" in content
-    assert "Deadlift 1x5" in content
+    routine = workout_plan.session_for(datetime.strptime(tomorrow, "%Y-%m-%d").date())
+    assert f"**Routine**: {routine['title']}" in content
 
 
 def test_end_to_end_nightly_pipeline(setup_isolation):

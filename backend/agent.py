@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from dotenv import load_dotenv
 from database import get_db_connection, init_db
 import privacy
+import workout_plan
 from privacy import marker as private_marker
 
 # Calendar imports
@@ -1951,73 +1952,6 @@ def reconcile_tasks_in_db(scanned_tasks):
     finally:
         conn.close()
 
-def parse_workout_regimen(vault_dir, day_identifier):
-    """
-    Parses Workout_Routine.md or Workout_Regimen.md in vault_dir/02_Areas/Fitness/.
-    Supports either day of the week (e.g. 'Monday') or numeric cycle index (e.g. 0 -> 'Day 1', 1 -> 'Day 2').
-    """
-    regimen_path = os.path.join(vault_dir, "02_Areas", "Fitness", "Workout_Routine.md")
-    if not os.path.exists(regimen_path):
-        regimen_path = os.path.join(vault_dir, "02_Areas", "Fitness", "Workout_Regimen.md")
-    if not os.path.exists(regimen_path):
-        return None
-        
-    try:
-        with open(regimen_path, "r", encoding="utf-8") as f:
-            content = f.read()
-            
-        if isinstance(day_identifier, int):
-            day_label = f"Day {day_identifier + 1}"
-            header_pattern = re.compile(
-                rf"^###\s*({re.escape(day_label)}[^\n]*)", 
-                re.MULTILINE | re.IGNORECASE
-            )
-        else:
-            day_label = str(day_identifier)
-            header_pattern = re.compile(
-                rf"^###\s*({re.escape(day_label)}\b[^\n]*)", 
-                re.MULTILINE | re.IGNORECASE
-            )
-
-        header_match = header_pattern.search(content)
-        if not header_match:
-            return None
-            
-        section_title = header_match.group(1).strip()
-        start_idx = header_match.end()
-        
-        next_section_pattern = re.compile(
-            r"^(#+|---|[*]{3})\s+", 
-            re.MULTILINE
-        )
-        next_match = next_section_pattern.search(content, start_idx)
-        end_idx = next_match.start() if next_match else len(content)
-        
-        routine_text = content[start_idx:end_idx].strip()
-        
-        exercises = []
-        for line in routine_text.splitlines():
-            line = line.strip()
-            if line.startswith("-") or line.startswith("*"):
-                ex = re.sub(r"^[-*]\s*", "", line)
-                exercises.append(ex)
-            elif re.match(r"^\d+\.\s+", line):
-                ex = re.sub(r"^\d+\.\s*", "", line)
-                exercises.append(ex)
-                
-        if not exercises:
-            return None
-            
-        name = section_title if isinstance(day_identifier, int) else f"{day_label}'s Split"
-        return {
-            "name": name,
-            "exercises": exercises
-        }
-    except Exception as e:
-        print(f"Error parsing workout regimen: {e}")
-        return None
-
-
 def generate_daily_brief(target_date=None):
     os.makedirs(os.path.join(VAULT_DIR, "Daily_Briefs"), exist_ok=True)
     if target_date is None:
@@ -2063,14 +1997,8 @@ def generate_daily_brief(target_date=None):
         """, (target_date,))
         upcoming_tasks = cursor.fetchall()
 
-        # Workout Routine for target_date
-        day_name = target_dt.strftime("%A")
-        current_routine = parse_workout_regimen(VAULT_DIR, day_name)
-        if not current_routine:
-            current_routine = {
-                "name": f"{day_name} (Fallback)",
-                "exercises": ["Refer to Workout_Routine.md for today's session."]
-            }
+        # Same plan the Health page shows (workout_plan.json)
+        current_routine = workout_plan.session_for(target_dt.date())
 
         # Lines built from private notes are tagged so cloud models never see them (see privacy.py).
         private_notes = privacy.private_note_paths()
@@ -2131,7 +2059,7 @@ def generate_daily_brief(target_date=None):
         # Workout Routine
         brief.append(f"\n## 🏋️ Workout Routine")
         rp = private_marker(routine_private)
-        brief.append(f"**Routine**: {current_routine['name']}{rp}")
+        brief.append(f"**Routine**: {current_routine['title']}{rp}")
         brief.append(f"Reference: [[02_Areas/Fitness/Workout_Routine|Workout Routine]]{rp}\n")
         for exercise in current_routine['exercises']:
             brief.append(f"- [ ] {exercise}{rp}")

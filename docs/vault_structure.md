@@ -112,7 +112,7 @@ Reference: [[02_Areas/Fitness/Workout_Regimen|Workout Regimen]]
 - [ ] Russian Twists — 3 sets x 20 reps per side
 ```
 
-*   **Active Workout Split**: Resolves the cycle index using day calculation modulo 4. Appends exercise checkboxes directly as markdown tasks `- [ ]` and links back to the master [Workout_Regimen.md](../obsidian_vault/02_Areas/Fitness/Workout_Regimen.md) note.
+*   **Workout Routine**: The session for that date from `backend/workout_plan.json`, the same plan the Health page shows. Appends exercise checkboxes as markdown tasks `- [ ]`.
 
 ---
 

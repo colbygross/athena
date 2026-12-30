@@ -1,0 +1,158 @@
+{
+  "start": "2026-11-30",
+  "weeks": 16,
+  "rest": {
+    "title": "Rest",
+    "short": "Rest",
+    "goal": "Recover for the next session.",
+    "exercises": []
+  },
+  "phases": [
+    {
+      "weeks": "Weeks 1–4",
+      "dates": "Nov 30 – Dec 27",
+      "name": "Foundation: 3-day full body",
+      "effort": "Weeks 1–2: 2 sets of everything, 3–4 RIR. Weeks 3–4: 3 sets on the first three lifts, 2–3 RIR.",
+      "lastWeek": 4
+    },
+    {
+      "weeks": "Weeks 5–10",
+      "dates": "Dec 28 – Feb 7",
+      "name": "Rebound: 4-day upper/lower",
+      "effort": "Compounds 2–3 RIR, isolations 1–2 RIR. From week 9, add one set a week on priority muscles only if soreness clears before that workout.",
+      "lastWeek": 10
+    },
+    {
+      "weeks": "Weeks 11–16",
+      "dates": "Feb 8 – Mar 21",
+      "name": "Peak: 4-day upper/lower",
+      "effort": "1–2 RIR and 4–8 reps on primary lifts. Keep heavy barbell lifts at 2 RIR; the last set of safe isolations can reach 0–1. Stay at 10–14 weekly sets per muscle, or up to 16 on one or two priorities.",
+      "lastWeek": 16
+    }
+  ],
+  "splits": {
+    "fullBody": {
+      "0": {
+        "title": "Full Body A",
+        "short": "Full A",
+        "exercises": [
+          "Barbell Back Squat: {top} × 6–8",
+          "Flat Barbell or DB Bench Press: {top} × 6–8",
+          "Chest-Supported Row: {top} × 8–10",
+          "Romanian Deadlift: 2 × 8–10",
+          "Lateral Raise: {optional}",
+          "Standing Calf Raise: {optional}"
+        ]
+      },
+      "2": {
+        "title": "Full Body B",
+        "short": "Full B",
+        "exercises": [
+          "Trap-Bar or Conventional Deadlift: {top} × 5–6",
+          "Overhead Barbell or DB Press: {top} × 6–8",
+          "Lat Pulldown: {top} × 8–10",
+          "Bulgarian Split Squat: 2 × 8–10 per leg",
+          "Superset, Cable Triceps Pushdown + DB Curl: 2 × 10–12 each"
+        ]
+      },
+      "4": {
+        "title": "Full Body C",
+        "short": "Full C",
+        "exercises": [
+          "Leg Press or Front Squat: {top} × 8–10",
+          "Incline Dumbbell Press: {top} × 8–10",
+          "Seated Cable Row: {top} × 10–12",
+          "Seated Leg Curl: 2 × 10–12",
+          "Lateral Raise: {optional}",
+          "Standing Calf Raise: {optional}"
+        ]
+      }
+    },
+    "upperLower": {
+      "0": {
+        "title": "Upper A",
+        "short": "Upper A",
+        "exercises": [
+          "Flat Barbell or DB Bench Press: {primary}",
+          "Chest-Supported Row: 3 × 8–10",
+          "Seated DB Shoulder Press: 3 × 8–10",
+          "Lat Pulldown: 3 × 8–12",
+          "Lateral Raise: 3 × 12–15",
+          "Overhead Cable Triceps Extension: 3 × 10–12"
+        ]
+      },
+      "1": {
+        "title": "Lower A",
+        "short": "Lower A",
+        "exercises": [
+          "Back Squat or Hack Squat: {primary}",
+          "Romanian Deadlift: 3 × 6–8",
+          "Leg Extension: 3 × 10–12",
+          "Seated Leg Curl: 2 × 10–12",
+          "Standing Calf Raise: 3 × 10–15"
+        ]
+      },
+      "3": {
+        "title": "Upper B",
+        "short": "Upper B",
+        "exercises": [
+          "Incline Dumbbell Press: 3 × 8–10",
+          "Pull-Up or Neutral Pulldown: 3 × 8–10",
+          "Cable Flye: 3 × 10–15",
+          "Single-Arm Cable or DB Row: 3 × 10–12",
+          "Face Pull or Reverse Pec Deck: 3 × 12–15",
+          "Cable Lateral Raise: 3 × 12–15",
+          "Incline DB Curl: 3 × 10–12",
+          "Cable Triceps Pushdown: 2 × 10–12"
+        ]
+      },
+      "4": {
+        "title": "Lower B",
+        "short": "Lower B",
+        "exercises": [
+          "Leg Press: 3 × 8–12",
+          "Hip Thrust or 45° Back Extension: 3 × 8–12",
+          "Lying or Seated Leg Curl: 3 × 10–12",
+          "Bulgarian Split Squat: 2 × 8–10 per leg",
+          "Seated or Standing Calf Raise: 3 × 12–15"
+        ]
+      }
+    }
+  },
+  "blocks": [
+    {
+      "lastWeek": 2,
+      "split": "fullBody",
+      "goal": "3–4 RIR. Lower compounds over 3 seconds. Rest 2–3 min on compounds, 90 sec on isolations.",
+      "vars": {
+        "top": "2",
+        "optional": "2 × 12–15"
+      }
+    },
+    {
+      "lastWeek": 4,
+      "split": "fullBody",
+      "goal": "2–3 RIR. Lower compounds over 3 seconds. Rest 2–3 min on compounds, 90 sec on isolations.",
+      "vars": {
+        "top": "3",
+        "optional": "2 × 12–15 (optional 3rd set)"
+      }
+    },
+    {
+      "lastWeek": 10,
+      "split": "upperLower",
+      "goal": "Compounds 2–3 RIR, isolations 1–2 RIR. Rest 2–3 min on compounds, 90 sec on isolations.",
+      "vars": {
+        "primary": "3 × 5–8"
+      }
+    },
+    {
+      "lastWeek": 16,
+      "split": "upperLower",
+      "goal": "1–2 RIR, heavy barbell lifts at 2. Rest 2–3 min on compounds, 90 sec on isolations.",
+      "vars": {
+        "primary": "3 × 4–8"
+      }
+    }
+  ]
+}

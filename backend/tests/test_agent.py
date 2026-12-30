@@ -267,54 +267,6 @@ def test_cleanup_old_completed_tasks(monkeypatch, tmp_path):
     assert "- [ ] Pending task" in file_content
 
 
-def test_parse_workout_regimen(monkeypatch, tmp_path):
-    """Verify that parsing Workout_Regimen.md returns the correct day's exercises."""
-    # 1. Setup temp vault path
-    temp_vault = tmp_path / "obsidian_vault"
-    temp_vault.mkdir(parents=True)
-    monkeypatch.setattr(agent, "VAULT_DIR", str(temp_vault))
-    
-    # 2. Write dummy Workout_Regimen.md
-    regimen_rel = "02_Areas/Fitness/Workout_Regimen.md"
-    regimen_path = temp_vault / regimen_rel
-    regimen_path.parent.mkdir(parents=True, exist_ok=True)
-    regimen_path.write_text(
-        "---\n"
-        "type: fitness-regimen\n"
-        "---\n\n"
-        "# Workout Regimen\n\n"
-        "## 📅 Rotation Schedule\n\n"
-        "- **Day 1**: Upper Strength\n"
-        "- **Day 2**: Lower Strength\n"
-        "- **Day 3**: Cardio\n"
-        "- **Day 4**: Rest\n\n"
-        "---\n\n"
-        "## 🏋️ Routine Details\n\n"
-        "### Day 1: Upper Strength\n"
-        "1. Bench Press\n"
-        "2. Rows\n\n"
-        "### Day 2: Lower Strength\n"
-        "1. Squats\n"
-        "2. Deadlifts\n\n"
-        "### Day 3: Cardio\n"
-        "- Running\n"
-    )
-    
-    # 3. Test parsing Day 2
-    res = agent.parse_workout_regimen(str(temp_vault), 1) # cycle_day 1 corresponds to Day 2
-    assert res is not None
-    assert res["name"] == "Day 2: Lower Strength"
-    assert res["exercises"] == ["Squats", "Deadlifts"]
-    
-    # 4. Test parsing Day 3
-    res_cardio = agent.parse_workout_regimen(str(temp_vault), 2) # cycle_day 2 corresponds to Day 3
-    assert res_cardio is not None
-    assert res_cardio["name"] == "Day 3: Cardio"
-    assert res_cardio["exercises"] == ["Running"]
-
-
-
-
 def test_write_file_atomically_leaves_readable_file(tmp_path):
     """Vault files must stay readable by Obsidian (NamedTemporaryFile defaults to 0600)."""
     target = tmp_path / "note.md"

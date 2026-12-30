@@ -4,6 +4,8 @@ WORKDIR /app/frontend
 COPY frontend/package*.json ./
 RUN npm install
 COPY frontend/ ./
+# The workout plan is shared with the backend and bundled into the app.
+COPY backend/workout_plan.json ../backend/
 # The production bundle always calls its own origin (/api); never bake in another backend URL.
 ENV VITE_API_URL=""
 RUN npm run build
