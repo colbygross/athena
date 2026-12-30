@@ -87,7 +87,9 @@ Mark things private and **no cloud model sees them**. They stay readable on the 
 
 ## Connecting agents
 
-**claude.ai (and cloud routines):** go to Settings → Connectors → *Add custom connector* and enter `https://<machine>.<tailnet>.ts.net/mcp`. Leave the OAuth fields empty. claude.ai registers itself and opens Athena's approval page. Pick the permissions, name the connection, enter the admin password, and approve. Routines can then use the connector.
+**Settings → Agents** in the dashboard lists every agent with access. *Connect an agent* shows the URL and steps for Claude, ChatGPT, Gemini and others, and can create a static token. Changing an agent's permissions or removing it applies to its next request. The same can be done from the command line, as below (except editing permissions).
+
+**claude.ai (and cloud routines):** go to Customize → Connectors → *Add custom connector* and enter `https://<machine>.<tailnet>.ts.net/mcp`. Leave the OAuth fields empty. claude.ai registers itself and opens Athena's approval page. Pick the permissions, name the connection, enter the admin password, and approve. Routines can then use the connector.
 
 Manage connections:
 

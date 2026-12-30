@@ -154,7 +154,7 @@ Jobs worth considering (usually suggested by agents). `job_url` is unique; promo
 *   `created_by` (TEXT)
 
 ### 12c. mcp_tokens / mcp_call_log
-Per-agent MCP bearer tokens (`name`, SHA-256 `token_hash`, JSON `scopes`, `last_used_at`, `revoked_at`) and a log of every MCP tool call (`token_name`, `tool`, `ok`, `error`, `called_at`). Managed with `backend/mcp_tokens.py`.
+Per-agent MCP bearer tokens (`name`, SHA-256 `token_hash`, JSON `scopes`, `last_used_at`, `revoked_at`) and a log of every MCP tool call (`token_name`, `tool`, `ok`, `error`, `called_at`). Managed in Settings → Agents or with `backend/mcp_tokens.py`.
 
 ### 13. habit_logs
 Logs completion of daily micro-habits.

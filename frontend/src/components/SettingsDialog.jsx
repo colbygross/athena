@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useDialog } from '../a11y';
+import AgentAccess from './AgentAccess';
 
 const APPEARANCE_OPTIONS = [
   { id: 'system', label: 'System', icon: 'contrast' },
@@ -71,6 +72,8 @@ function SettingsDialog({ open, onClose, appearance, setAppearance, isFullscreen
             </button>
           </section>
         )}
+
+        <AgentAccess showToast={showToast} />
 
         <section className="settings-section" aria-labelledby="settings-api">
           <h3 id="settings-api" className="settings-section-title">API connection</h3>

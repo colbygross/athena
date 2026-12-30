@@ -43,7 +43,7 @@ from mcp.server.auth.settings import ClientRegistrationOptions, RevocationOption
 from mcp.shared.auth import OAuthClientInformationFull, OAuthToken, ProtectedResourceMetadata
 
 from database import create_new_connection
-from mcp_server import ALL_SCOPES, DOMAINS
+from mcp_server import ALL_SCOPES, clean_scopes
 
 PUBLIC_URL = os.getenv("ATHENA_PUBLIC_URL", "http://localhost:8000").rstrip("/")
 RESOURCE_URL = f"{PUBLIC_URL}/mcp"
@@ -181,6 +181,31 @@ def revoke_grant(grant_id):
         conn.close()
 
 
+def update_grant_scopes(grant_id, scopes):
+    """Change what a connection may do, effective on its next request. Returns False if it isn't active."""
+    scopes = clean_scopes(scopes)
+    conn = _db()
+    try:
+        cur = conn.execute("UPDATE oauth_grants SET scopes = ? WHERE id = ? AND revoked_at IS NULL",
+                           (json.dumps(scopes), grant_id))
+        if cur.rowcount:
+            conn.execute("UPDATE oauth_tokens SET scopes = ? WHERE grant_id = ? AND revoked_at IS NULL",
+                         (json.dumps(scopes), grant_id))
+        conn.commit()
+        return cur.rowcount > 0
+    finally:
+        conn.close()
+
+
+def _granted(conn, grant_id, scopes):
+    """The part of `scopes` the grant still allows (permissions can be edited after approval)."""
+    row = conn.execute("SELECT scopes FROM oauth_grants WHERE id = ? AND revoked_at IS NULL", (grant_id,)).fetchone()
+    allowed = [s for s in json.loads(row["scopes"]) if s in scopes] if row else []
+    if not allowed:
+        raise TokenError(error="invalid_scope", error_description="none of the requested scopes are granted")
+    return allowed
+
+
 def verify_access_token(token):
     """Return {"name", "scopes"} for a live OAuth access token, or None. Used by the /mcp endpoint."""
     if not token:
@@ -284,7 +309,8 @@ class AthenaOAuthProvider:
             # Codes are single use: delete first, and fail if someone else already did.
             if conn.execute("DELETE FROM oauth_codes WHERE code_hash = ?", (_hash(authorization_code.code),)).rowcount != 1:
                 raise TokenError(error="invalid_grant", error_description="authorization code already used")
-            tokens = _issue_tokens(conn, authorization_code.grant_id, authorization_code.scopes, authorization_code.resource)
+            scopes = _granted(conn, authorization_code.grant_id, ALL_SCOPES)
+            tokens = _issue_tokens(conn, authorization_code.grant_id, scopes, authorization_code.resource)
             conn.commit()
             return tokens
         finally:
@@ -294,7 +320,7 @@ class AthenaOAuthProvider:
         conn = _db()
         try:
             row = conn.execute("""
-                SELECT t.grant_id, t.scopes, t.resource, t.expires_at FROM oauth_tokens t
+                SELECT t.grant_id, t.resource, t.expires_at FROM oauth_tokens t
                 JOIN oauth_grants g ON g.id = t.grant_id
                 WHERE t.token_hash = ? AND t.kind = 'refresh' AND t.revoked_at IS NULL
                   AND g.revoked_at IS NULL AND g.client_id = ?
@@ -303,12 +329,15 @@ class AthenaOAuthProvider:
             conn.close()
         if not row:
             return None
-        return AthenaRefreshToken(token=refresh_token, client_id=client.client_id, scopes=json.loads(row["scopes"]),
+        # Clients repeat the scopes they were first given, and the SDK rejects any not listed here. List them
+        # all so a connection survives losing a permission; exchange_refresh_token issues only granted ones.
+        return AthenaRefreshToken(token=refresh_token, client_id=client.client_id, scopes=list(ALL_SCOPES),
                                   expires_at=row["expires_at"], grant_id=row["grant_id"], resource=row["resource"])
 
     async def exchange_refresh_token(self, client, refresh_token: AthenaRefreshToken, scopes):
         conn = _db()
         try:
+            scopes = _granted(conn, refresh_token.grant_id, scopes)
             # Rotate: the used refresh token and the grant's older access tokens stop working.
             if conn.execute("UPDATE oauth_tokens SET revoked_at = CURRENT_TIMESTAMP WHERE token_hash = ? AND revoked_at IS NULL",
                             (_hash(refresh_token.token),)).rowcount != 1:

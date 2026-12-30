@@ -208,3 +208,81 @@ def test_clients_registered_before_new_scopes_can_request_them(client):
     request_id = _authorize(client, client_id, challenge, scope="career tasks:write")
     page = client.get(f"/oauth/consent?request={request_id}").text
     assert 'value="tasks:write" checked' in page
+
+
+# --- Settings > Agents API ----------------------------------------------------
+
+def test_editing_a_connection_applies_now_and_survives_refresh(client):
+    client_id, _, _, tokens = _connect(client, scopes=("career", "tasks"))
+    agent = client.get("/api/agents").json()["agents"][0]
+    assert (agent["kind"], agent["name"], agent["scopes"]) == ("connection", "job-agent", ["career", "tasks"])
+    url = f"/api/agents/connection/{agent['id']}"
+
+    assert client.put(url, json={"scopes": ["career", "habits"]}).status_code == 200
+    assert _mcp(client, tokens["access_token"], "list_tasks").json()["result"]["isError"]
+    assert not _mcp(client, tokens["access_token"], "list_habits").json()["result"]["isError"]
+
+    # The client still asks for the scopes it was first given; it only gets what is granted now.
+    new = client.post("/token", data={"grant_type": "refresh_token", "refresh_token": tokens["refresh_token"],
+                                      "client_id": client_id, "scope": "career tasks"})
+    assert new.status_code == 200, new.text
+    assert new.json()["scope"] == "career"
+    again = client.post("/token", data={"grant_type": "refresh_token", "refresh_token": new.json()["refresh_token"],
+                                        "client_id": client_id})
+    assert again.json()["scope"] == "career habits"
+
+
+def test_editing_before_the_code_is_exchanged(client):
+    oauth.set_admin_password(PASSWORD)
+    client_id = _register(client)
+    verifier, challenge = _pkce()
+    res = _approve(client, _authorize(client, client_id, challenge), ["career", "tasks"])
+    code = parse_qs(urlparse(res.headers["location"]).query)["code"][0]
+    oauth.update_grant_scopes(oauth.list_grants()[0]["id"], ["career"])
+    tokens = client.post("/token", data={"grant_type": "authorization_code", "code": code, "redirect_uri": REDIRECT,
+                                         "client_id": client_id, "code_verifier": verifier})
+    assert tokens.json()["scope"] == "career"
+
+
+def test_removing_a_connection(client):
+    client_id, _, _, tokens = _connect(client)
+    url = f"/api/agents/connection/{client.get('/api/agents').json()['agents'][0]['id']}"
+    assert client.delete(url).status_code == 200
+    assert client.get("/api/agents").json()["agents"] == []
+    assert _mcp(client, tokens["access_token"], "list_leads").status_code == 401
+    refresh = client.post("/token", data={"grant_type": "refresh_token", "refresh_token": tokens["refresh_token"],
+                                          "client_id": client_id})
+    assert refresh.status_code == 400
+    assert client.delete(url).status_code == 404
+    assert client.put(url, json={"scopes": ["career"]}).status_code == 404
+
+
+def test_token_lifecycle(client):
+    token = client.post("/api/agents", json={"name": "script", "scopes": ["career"]}).json()["token"]
+    listing = client.get("/api/agents")
+    agent = listing.json()["agents"][0]
+    assert agent["kind"] == "token" and token not in listing.text
+    assert client.post("/api/agents", json={"name": "script", "scopes": ["career"]}).status_code == 400
+
+    url = f"/api/agents/token/{agent['id']}"
+    assert client.put(url, json={"scopes": ["tasks"]}).status_code == 200
+    assert _mcp(client, token, "list_leads").json()["result"]["isError"]
+    assert not _mcp(client, token, "list_tasks").json()["result"]["isError"]
+
+    assert client.delete(url).status_code == 200
+    assert _mcp(client, token, "list_tasks").status_code == 401
+    # The name can be used again, and the old token stays dead.
+    assert client.post("/api/agents", json={"name": "script", "scopes": ["tasks"]}).status_code == 200
+    assert _mcp(client, token, "list_tasks").status_code == 401
+
+
+def test_agents_api_validates_and_needs_the_api_key(client, monkeypatch):
+    mcp_server.create_token("script", ["career"])
+    url = f"/api/agents/token/{mcp_server.list_tokens()[0]['id']}"
+    for scopes in ([], ["everything"]):
+        assert client.put(url, json={"scopes": scopes}).status_code == 400
+        assert client.post("/api/agents", json={"name": "x", "scopes": scopes}).status_code == 400
+    assert client.delete("/api/agents/other/1").status_code == 404
+    monkeypatch.setattr(main, "API_KEY", "secret")
+    assert client.get("/api/agents").status_code == 401
+    assert client.post("/api/agents", json={"name": "x", "scopes": ["career"]}).status_code == 401

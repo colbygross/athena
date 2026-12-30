@@ -1989,6 +1989,59 @@ def set_privacy(update: PrivacyUpdate):
     finally:
         conn.close()
 
+# --- AGENT ACCESS (Settings > Agents: who may use the MCP server, and for what) ---
+class AgentTokenCreate(BaseModel):
+    name: str
+    scopes: List[str]
+
+class AgentScopesUpdate(BaseModel):
+    scopes: List[str]
+
+# Agents connect with OAuth (a "connection") or with a static bearer token (a "token").
+AGENT_ACCESS = {
+    "connection": (oauth.update_grant_scopes, oauth.revoke_grant),
+    "token": (mcp_server.update_token_scopes, mcp_server.revoke_token_by_id),
+}
+
+@app.get("/api/agents")
+def list_agents():
+    fields = ("id", "scopes", "created_at", "last_used_at")
+    connections = [{"kind": "connection", "name": g["label"], **{k: g[k] for k in fields}}
+                   for g in oauth.list_grants() if not g["revoked_at"]]
+    tokens = [{"kind": "token", "name": t["name"], **{k: t[k] for k in fields}}
+              for t in mcp_server.list_tokens() if not t["revoked_at"]]
+    return {"mcp_url": oauth.RESOURCE_URL, "domains": mcp_server.DOMAINS, "agents": connections + tokens}
+
+@app.post("/api/agents")
+def create_agent_token(payload: AgentTokenCreate):
+    try:
+        return {"token": mcp_server.create_token(payload.name, payload.scopes)}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+def _agent_access(kind):
+    if kind not in AGENT_ACCESS:
+        raise HTTPException(status_code=404, detail="Agent not found")
+    return AGENT_ACCESS[kind]
+
+@app.put("/api/agents/{kind}/{agent_id}")
+def update_agent_scopes(kind: str, agent_id: int, payload: AgentScopesUpdate):
+    update, _ = _agent_access(kind)
+    try:
+        found = update(agent_id, payload.scopes)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    if not found:
+        raise HTTPException(status_code=404, detail="Agent not found")
+    return {"status": "success"}
+
+@app.delete("/api/agents/{kind}/{agent_id}")
+def remove_agent(kind: str, agent_id: int):
+    _, revoke = _agent_access(kind)
+    if not revoke(agent_id):
+        raise HTTPException(status_code=404, detail="Agent not found")
+    return {"status": "success"}
+
 # --- AGENT CONTROLLER ---
 def run_agent_in_background(sync=None):
     """Run agent.run_agent_sync (or the given sync function) unless a run is already in progress."""
