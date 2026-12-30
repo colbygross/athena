@@ -61,22 +61,32 @@ def hash_token(token):
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
-def create_token(name, scopes):
-    """Create a token for an agent and return the plaintext (shown once, never stored)."""
-    name = (name or "").strip()
-    if not name:
-        raise ValueError("Token name is required")
+def clean_scopes(scopes):
+    """Return the scopes in canonical order without duplicates. Raises ValueError if empty or unknown."""
     unknown = set(scopes) - set(ALL_SCOPES)
     if unknown:
         raise ValueError(f"Unknown scopes: {', '.join(sorted(unknown))}. Valid: {', '.join(ALL_SCOPES)}")
     if not scopes:
         raise ValueError("At least one scope is required")
+    return [s for s in ALL_SCOPES if s in scopes]
+
+
+def create_token(name, scopes):
+    """Create a token for an agent and return the plaintext (shown once, never stored)."""
+    name = (name or "").strip()
+    if not name:
+        raise ValueError("Token name is required")
+    scopes = clean_scopes(scopes)
     token = "ath_" + secrets.token_urlsafe(32)
     conn = create_new_connection()
     try:
+        if conn.execute("SELECT 1 FROM mcp_tokens WHERE name = ? AND revoked_at IS NULL", (name,)).fetchone():
+            raise ValueError(f"An agent named '{name}' already has a token")
+        # Names are unique, so a revoked token gives its name up to the new one.
+        conn.execute("DELETE FROM mcp_tokens WHERE name = ?", (name,))
         conn.execute(
             "INSERT INTO mcp_tokens (name, token_hash, scopes) VALUES (?, ?, ?)",
-            (name, hash_token(token), json.dumps(sorted(set(scopes))))
+            (name, hash_token(token), json.dumps(scopes))
         )
         conn.commit()
     finally:
@@ -97,11 +107,38 @@ def revoke_token(name):
         conn.close()
 
 
+def revoke_token_by_id(token_id):
+    """Revoke a token by id. Returns False if it doesn't exist or is already revoked."""
+    conn = create_new_connection()
+    try:
+        cur = conn.execute(
+            "UPDATE mcp_tokens SET revoked_at = CURRENT_TIMESTAMP WHERE id = ? AND revoked_at IS NULL", (token_id,)
+        )
+        conn.commit()
+        return cur.rowcount > 0
+    finally:
+        conn.close()
+
+
+def update_token_scopes(token_id, scopes):
+    """Change what an active token may do, effective on its next request. Returns False if there is none."""
+    scopes = clean_scopes(scopes)
+    conn = create_new_connection()
+    try:
+        cur = conn.execute(
+            "UPDATE mcp_tokens SET scopes = ? WHERE id = ? AND revoked_at IS NULL", (json.dumps(scopes), token_id)
+        )
+        conn.commit()
+        return cur.rowcount > 0
+    finally:
+        conn.close()
+
+
 def list_tokens():
     conn = create_new_connection()
     try:
         rows = conn.execute(
-            "SELECT name, scopes, created_at, last_used_at, revoked_at FROM mcp_tokens ORDER BY created_at"
+            "SELECT id, name, scopes, created_at, last_used_at, revoked_at FROM mcp_tokens ORDER BY created_at"
         ).fetchall()
         return [{**dict(r), "scopes": json.loads(r["scopes"])} for r in rows]
     finally:
