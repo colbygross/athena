@@ -1,8 +1,7 @@
 import { useRef } from 'react';
 import { HABITS, formatLocalDate } from '../constants';
-import { parseDailyBrief } from './BriefPanel';
 import QuickLog from './QuickLog';
-import { findLoggedSession } from '../workoutPlan';
+import { findLoggedSession, getSession } from '../workoutPlan';
 import { PrivacyToggle } from './PrivacyToggle';
 
 const PRIORITY_RANK = { high: 0, medium: 1, low: 2 };
@@ -47,7 +46,6 @@ function OverviewTab({
   tasksData,
   calendarData,
   fitnessData,
-  selectedBrief,
   dailyBriefsList,
   dataError,
   toggleTask,
@@ -67,7 +65,7 @@ function OverviewTab({
   const nowTime = now.toTimeString().slice(0, 5);
   const loaded = Boolean(overviewData);
 
-  // Live data for the Today panel. The brief is a snapshot from the night before, so it only supplies the workout.
+  // Live data for the Today panel; none of it comes from the daily brief snapshot.
   const todaysEvents = (calendarData || [])
     .filter(ev => dayOf(ev.start_time) === today)
     .sort((a, b) => a.start_time.localeCompare(b.start_time));
@@ -79,10 +77,8 @@ function OverviewTab({
 
   // briefs[0] can be tomorrow's brief (the nightly job writes it around 03:15), so match today's date explicitly.
   const briefs = dailyBriefsList || [];
-  const briefIsToday = selectedBrief?.date === today;
-  const workout = briefIsToday ? parseDailyBrief(selectedBrief.content)?.workout : null;
+  const workout = getSession(); // same plan as the Health page
   const loggedWorkout = findLoggedSession(fitnessData?.logs, today);
-  const hasWorkout = Boolean(workout?.routine) || Boolean(loggedWorkout);
   const tomorrowBriefReady = !briefs.some(b => b.date === today) && briefs.some(b => b.date > today);
 
   const todaysHabits = overviewData?.todays_habits || [];
@@ -184,14 +180,13 @@ function OverviewTab({
                 )}
               </section>
 
-              {hasWorkout && (
                 <section className="today-workout" aria-labelledby="today-workout-heading">
                   <h3 id="today-workout-heading" className="overview-heading">Workout</h3>
                   {loggedWorkout ? (
                     <div className="today-workout-done">
                       <span className="material-symbols-outlined" aria-hidden="true">task_alt</span>
                       <div>
-                        <p className="today-workout-routine">{workout?.routine || 'Workout'}: done</p>
+                        <p className="today-workout-routine">{workout.exercises.length > 0 ? workout.title : 'Workout'}: done</p>
                         <p className="today-meta">
                           {[
                             loggedWorkout.duration_minutes && `${loggedWorkout.duration_minutes} min`,
@@ -204,16 +199,13 @@ function OverviewTab({
                     </div>
                   ) : (
                     <>
-                      <p className="today-workout-routine">{workout.routine}</p>
+                      <p className="today-workout-routine">{workout.title}</p>
                       {workout.exercises.length > 0 && (
                         <ul className="today-list">
-                          {workout.exercises.map((ex, idx) => (
-                            <li key={idx} className={`today-exercise ${ex.completed ? 'is-done' : ''}`}>
-                              <span className="material-symbols-outlined" aria-hidden="true">
-                                {ex.completed ? 'check_box' : 'check_box_outline_blank'}
-                              </span>
-                              <span>{ex.name}</span>
-                              {ex.completed && <span className="sr-only">(done)</span>}
+                          {workout.exercises.map((ex) => (
+                            <li key={ex} className="today-exercise">
+                              <span className="material-symbols-outlined" aria-hidden="true">check_box_outline_blank</span>
+                              <span>{ex}</span>
                             </li>
                           ))}
                         </ul>
@@ -221,7 +213,6 @@ function OverviewTab({
                     </>
                   )}
                 </section>
-              )}
             </div>
 
             <section className="today-schedule" aria-labelledby="today-schedule-heading">

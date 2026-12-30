@@ -10,13 +10,8 @@ from datetime import date, datetime, time, timedelta
 
 import notify
 import privacy
+import workout_plan
 from database import get_db_connection
-
-# 16-week return-to-lifting plan; mirrors frontend/src/workoutPlan.js.
-PLAN_START = date(2026, 11, 30)
-PLAN_WEEKS = 16
-FULL_BODY = {0: "Full Body A", 2: "Full Body B", 4: "Full Body C"}
-UPPER_LOWER = {0: "Upper A", 1: "Lower A", 3: "Upper B", 4: "Lower B"}
 
 DIGEST_LIMIT = 6
 
@@ -38,14 +33,10 @@ def windows():
     ]
 
 
-def plan_week(d):
-    return min(PLAN_WEEKS, max(1, (d - PLAN_START).days // 7 + 1))
-
-
 def workout_for(d):
     """Today's session title, or None on a rest day."""
-    sessions = FULL_BODY if plan_week(d) <= 4 else UPPER_LOWER
-    return sessions.get(d.weekday())
+    session = workout_plan.session_for(d)
+    return session["title"] if session["exercises"] else None
 
 
 def _task_digest(conn, today):
