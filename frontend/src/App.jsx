@@ -101,9 +101,6 @@ function App() {
   const [overviewData, setOverviewData] = useState(null);
   const [financesData, setFinancesData] = useState(null);
   const [fitnessData, setFitnessData] = useState(null);
-  const [healthData, setHealthData] = useState(null);
-  const [mealsData, setMealsData] = useState(null);
-  const [mindfulnessData, setMindfulnessData] = useState(null);
   const [learningData, setLearningData] = useState(null);
   const [careerData, setCareerData] = useState(null);
   const [habitsData, setHabitsData] = useState(null);
@@ -411,7 +408,7 @@ function App() {
     });
     try {
       const financesUrl = `${API_BASE}/finances?${filterAccount ? `account_id=${filterAccount}&` : ''}${filterDateRange ? `date_range=${filterDateRange}&` : ''}`;
-      const [ovRes, finRes, fitRes, hlhRes, mealsRes, mindRes, lrnRes, carRes, habRes, agtRes, tskRes, calRes, briefListRes, projRes, resRes, areasRes] = await Promise.all([
+      const [ovRes, finRes, fitRes, lrnRes, carRes, habRes, agtRes, tskRes, calRes, briefListRes, projRes, resRes, areasRes] = await Promise.all([
         fetchJson(`${API_BASE}/overview`).catch(err => {
           console.error("Failed to fetch overview:", err);
           return null;
@@ -423,18 +420,6 @@ function App() {
         fetch(`${API_BASE}/fitness`).then(r => r.json()).catch(err => {
           console.error("Failed to fetch fitness:", err);
           return { logs: [], stats: [] };
-        }),
-        fetch(`${API_BASE}/health`).then(r => r.json()).catch(err => {
-          console.error("Failed to fetch health:", err);
-          return { logs: [] };
-        }),
-        fetch(`${API_BASE}/meals`).then(r => r.json()).catch(err => {
-          console.error("Failed to fetch meals:", err);
-          return { meals: [], daily_totals: {} };
-        }),
-        fetch(`${API_BASE}/mindfulness`).then(r => r.json()).catch(err => {
-          console.error("Failed to fetch mindfulness:", err);
-          return { mindfulness: [], daily_totals: {} };
         }),
         fetch(`${API_BASE}/learning`).then(r => r.json()).catch(err => {
           console.error("Failed to fetch learning:", err);
@@ -482,9 +467,6 @@ function App() {
       if (ovRes) setOverviewData(ovRes);
       setFinancesData(finRes);
       setFitnessData(fitRes);
-      setHealthData(hlhRes);
-      setMealsData(mealsRes || { meals: [] });
-      setMindfulnessData(mindRes || { mindfulness: [] });
       setLearningData(lrnRes);
       setCareerData(carRes);
       setHabitsData(habRes);
@@ -793,12 +775,9 @@ function App() {
           />
         )}
 
-        {activeTab === 'fitness' && fitnessData && healthData && mealsData && mindfulnessData && (
+        {activeTab === 'fitness' && fitnessData && (
           <FitnessTab
             fitnessData={fitnessData}
-            healthData={healthData}
-            mealsData={mealsData}
-            mindfulnessData={mindfulnessData}
             handleFormSubmit={handleFormSubmit}
             fetchAllData={fetchAllData}
             showToast={showToast}

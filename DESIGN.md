@@ -1,6 +1,6 @@
 # Athena design system
 
-Athena is a personal dashboard. It should read as a calm, finished tool: black or near-black surfaces, one warm accent, and plain words. This file describes the system as shipped in `frontend/src/index.css`.
+Athena is a personal dashboard. It should read as a calm, finished tool: black or near-black surfaces, no accent color, and plain words. This file describes the system as shipped in `frontend/src/index.css`.
 
 ## Themes
 
@@ -13,11 +13,10 @@ Stark Dark is the default. Stark Light, Soft Dark and Soft Light are set with a 
 | `--text-primary` | `#FFFFFF` (21:1) | `#0A0A0A` | Body and headings |
 | `--text-secondary` | `#B0B0B0` (9.7:1) | `#333333` | Labels, secondary copy |
 | `--text-muted` | `#8A8A8A` (6.1:1) | `#595959` | Captions, metadata |
-| `--accent-wood` | `#A67B5B` | n/a | Brand accent |
-| `--focus-ring` | `#C4956F` (7.9:1) | `#8A5A36` (5.8:1) | Keyboard focus |
+| `--focus-ring` | `--text-primary` | `--text-primary` | Keyboard focus |
 | `--color-success` | `#5CC98A` (10.2:1) | `#15803D` | Income, done |
 | `--color-danger` | `#F07A6E` (7.7:1) | `#B91C1C` | Overspend, errors |
-| `--color-warning` | `#E0B25A` (10.7:1) | `#B45309` | Due soon, applied |
+| `--color-warning` | `#E0B25A` (10.7:1) | `#B45309` | Due soon, applied dot |
 
 Surfaces are shade steps, not outlines:
 

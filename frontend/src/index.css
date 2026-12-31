@@ -39,14 +39,13 @@
   --surface-1: #0E0E0E;
   --surface-2: #161616;
 
-  --accent-wood: #A67B5B; /* Solid tan/brown */
   
   /* Fallback aliases for existing components to keep them minimal */
   --accent-cyan: var(--text-primary);
   --accent-green: var(--text-primary);
   --accent-pink: var(--text-secondary);
   --accent-purple: var(--text-secondary);
-  --accent-yellow: var(--accent-wood);
+  --accent-yellow: var(--text-secondary);
   
   --border-cyan: rgba(255, 255, 255, 0.15); /* Re-purposed to simple grey border */
   --border-glass: 1px solid var(--border-cyan);
@@ -56,7 +55,7 @@
   --text-secondary: #B0B0B0;
   --text-muted: #8A8A8A; /* 6.1:1 on #000 (was #666, 3.7:1) */
 
-  --focus-ring: #C4956F; /* lighter wood, 7.9:1 on #000 */
+  --focus-ring: var(--text-primary);
 
   --border-radius: 0.75rem; /* softer, rounder corners */
   --transition-smooth: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
@@ -91,12 +90,10 @@
   --accent-green: #15803D;
   --accent-pink: #B91C1C;
   --accent-purple: #4338CA;
-  --accent-yellow: #B45309;
 
   --color-success: #15803D;
   --color-danger: #B91C1C;
   --color-warning: #B45309;
-  --focus-ring: #8A5A36; /* dark wood, 5.8:1 on #FFF */
 }
 
 /* ===== SOFT DARK ===== */
@@ -140,12 +137,10 @@
   --accent-green: #15803D;
   --accent-pink: #B91C1C;
   --accent-purple: #4338CA;
-  --accent-yellow: #B45309;
 
   --color-success: #15803D;
   --color-danger: #B91C1C;
   --color-warning: #B45309;
-  --focus-ring: #8A5A36; /* dark wood, 5.8:1 on #FFF */
 }
 
 * {
@@ -939,8 +934,8 @@ h2, h3, h4, h5, h6 {
 
 .badge-income { background: color-mix(in srgb, var(--color-success) 8%, transparent); color: var(--accent-green); border-color: var(--accent-green); }
 .badge-expense { background: color-mix(in srgb, var(--color-danger) 8%, transparent); color: var(--accent-pink); border-color: var(--accent-pink); }
-.badge-transfer { background: color-mix(in srgb, var(--color-warning) 8%, transparent); color: var(--accent-yellow); border-color: var(--accent-yellow); }
-.badge-applied { background: color-mix(in srgb, var(--color-warning) 8%, transparent); color: var(--accent-yellow); border-color: var(--accent-yellow); }
+.badge-transfer { background: color-mix(in srgb, var(--text-primary) 8%, transparent); color: var(--accent-yellow); border-color: var(--accent-yellow); }
+.badge-applied { background: color-mix(in srgb, var(--text-primary) 8%, transparent); color: var(--accent-yellow); border-color: var(--accent-yellow); }
 .badge-interviewing { background: color-mix(in srgb, var(--text-primary) 8%, transparent); color: var(--accent-cyan); border-color: var(--accent-cyan); }
 .badge-offered { background: color-mix(in srgb, var(--color-success) 8%, transparent); color: var(--accent-green); border-color: var(--accent-green); }
 .badge-rejected { background: color-mix(in srgb, var(--color-danger) 8%, transparent); color: var(--accent-pink); border-color: var(--accent-pink); }
@@ -2750,8 +2745,8 @@ h2, h3, h4, h5, h6 {
   height: 1.1rem;
   padding: 0 0.3rem;
   border-radius: 0.55rem;
-  background: var(--accent-wood);
-  color: #000;
+  background: var(--text-primary);
+  color: var(--surface-0);
   font-size: var(--text-xs);
   font-weight: 700;
   line-height: 1.1rem;
@@ -3351,7 +3346,7 @@ h2, h3, h4, h5, h6 {
   border: 0;
   padding: 0;
   font: inherit;
-  color: var(--accent-wood);
+  color: var(--text-primary);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -3436,8 +3431,8 @@ h2, h3, h4, h5, h6 {
   font-family: var(--font-text);
   font-size: var(--text-xs);
   font-weight: 700;
-  color: var(--accent-wood);
-  border: 1px solid var(--accent-wood);
+  color: var(--text-primary);
+  border: 1px solid var(--text-primary);
   border-radius: 4px;
   padding: 0 0.4rem;
 }
@@ -3462,7 +3457,7 @@ h2, h3, h4, h5, h6 {
   height: 1.1rem;
   margin-top: 0.15rem;
   flex-shrink: 0;
-  accent-color: var(--accent-wood);
+  accent-color: var(--text-primary);
 }
 
 .today-task-meta {
@@ -4188,4 +4183,161 @@ h1,
     margin-top: 0.5rem;
     box-shadow: none;
   }
+}
+
+/* Health: daily goal bars */
+.daily-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.daily-bars-panel {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.daily-bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.daily-bar--small .daily-bar-head {
+  font-size: var(--text-sm);
+}
+
+.daily-bar-figures {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.daily-bar-figures strong {
+  color: var(--text-primary);
+}
+
+.daily-bar-figures input {
+  width: 5ch;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: right;
+  background: none;
+  border: 0;
+  border-bottom: 1px dashed var(--text-muted);
+  border-radius: 0;
+  appearance: textfield;
+}
+
+.daily-bar-figures input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.daily-bar-track {
+  --thumb: 1.5rem;
+  --bar: 0.875rem;
+  --stop: calc(var(--thumb) / 2 + var(--fill) * (100% - var(--thumb)));
+  --goal-stop: calc(var(--thumb) / 2 + var(--goal) * (100% - var(--thumb)));
+  position: relative;
+}
+
+.daily-bar--small .daily-bar-track {
+  --thumb: 1.125rem;
+  --bar: 0.5rem;
+}
+
+/* Hard-stop fill up to the middle of the thumb */
+.daily-bar-track::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  height: var(--bar);
+  margin: auto 0;
+  border-radius: 999px;
+  background: linear-gradient(var(--text-muted) 0 0) 0 0 / var(--stop) 100% no-repeat var(--border-cyan);
+  transition: height 0.2s ease;
+}
+
+/* Goal reached: the bar turns green and thickens, and everything past the goal is striped */
+.daily-bar--met .daily-bar-track {
+  --bar: 1.375rem;
+}
+
+.daily-bar--small.daily-bar--met .daily-bar-track {
+  --bar: 0.875rem;
+}
+
+.daily-bar--met .daily-bar-track::before {
+  background:
+    linear-gradient(var(--color-success) 0 0) 0 0 / var(--goal-stop) 100% no-repeat,
+    repeating-linear-gradient(-45deg, var(--color-success) 0 5px, color-mix(in srgb, var(--color-success) 40%, transparent) 5px 10px) 0 0 / var(--stop) 100% no-repeat,
+    var(--border-cyan);
+}
+
+.daily-bar-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.daily-bar-over {
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 14%, transparent);
+}
+
+.daily-bar--met .daily-bar-figures strong {
+  color: var(--color-success);
+}
+
+/* Goal marker, lined up with the middle of the thumb */
+.daily-bar-track::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: var(--goal-stop);
+  width: 2px;
+  height: calc(var(--bar) + 0.5rem);
+  transform: translate(-50%, -50%);
+  background: var(--text-primary);
+  pointer-events: none;
+}
+
+.daily-bar-track input {
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  appearance: none;
+  cursor: pointer;
+  background: none;
+  position: relative;
+}
+
+.daily-bar--small .daily-bar-track input {
+  height: 2rem;
+}
+
+.daily-bar-track input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  border-radius: 50%;
+  background: var(--text-primary);
+}
+
+.daily-bar-track input::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--text-primary);
 }

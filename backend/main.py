@@ -5,14 +5,14 @@ import sqlite3
 import threading
 import uuid
 from contextlib import asynccontextmanager
-from datetime import datetime, timedelta
+from datetime import date as Date, datetime, timedelta
 from fastapi import FastAPI, BackgroundTasks, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 import ipaddress
 import json
 from urllib.parse import urlparse
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional, List, Dict, Any
 from icalendar import Calendar, Event
 
@@ -186,6 +186,14 @@ class HealthLogCreate(BaseModel):
     water_ml: Optional[int] = 0
     energy_level: Optional[int] = None
     stress_level: Optional[int] = None
+
+class DailyHealth(BaseModel):
+    calories: Optional[float] = Field(None, ge=0)
+    protein_g: Optional[float] = Field(None, ge=0)
+    carbs_g: Optional[float] = Field(None, ge=0)
+    fat_g: Optional[float] = Field(None, ge=0)
+    water_ml: Optional[float] = Field(None, ge=0)
+    sleep_hours: Optional[float] = Field(None, ge=0)
 
 class MealLogCreate(BaseModel):
     date: str
@@ -958,6 +966,71 @@ def add_health(log: HealthLogCreate):
     except Exception as e:
         conn.rollback()
         raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        conn.close()
+
+# --- DAILY HEALTH BARS ---
+DEFAULT_HEALTH_GOALS = {"calories": 2500, "protein_g": 160, "carbs_g": 300, "fat_g": 75, "water_ml": 3800, "sleep_hours": 8}
+NUTRITION_FIELDS = ("calories", "protein_g", "carbs_g", "fat_g")
+DAILY_MEAL = "Daily total adjustment"  # the one meal row per day that the sliders write to
+
+def _health_goals(conn):
+    row = conn.execute("SELECT value FROM app_settings WHERE key = 'health_goals'").fetchone()
+    return {**DEFAULT_HEALTH_GOALS, **(json.loads(row["value"]) if row else {})}
+
+def _daily_health(conn, date):
+    sums = ", ".join(f"COALESCE(SUM({f}), 0) AS {f}" for f in NUTRITION_FIELDS)
+    totals = dict(conn.execute(f"SELECT {sums} FROM meal_logs WHERE date = ?", (date,)).fetchone())
+    vitals = conn.execute("SELECT water_ml, sleep_hours FROM health_logs WHERE date = ?", (date,)).fetchone()
+    for f in ("water_ml", "sleep_hours"):
+        totals[f] = (vitals[f] if vitals else None) or 0
+    return {"date": date, "totals": totals, "goals": _health_goals(conn)}
+
+@app.get("/api/health/daily/{date}")
+def get_daily_health(date: Date):
+    conn = get_db_connection()
+    try:
+        return _daily_health(conn, date.isoformat())
+    finally:
+        conn.close()
+
+@app.put("/api/health/daily/{date}")
+def set_daily_health(date: Date, body: DailyHealth):
+    """Set the day's totals. Only the fields passed change; logged meals are kept."""
+    day = date.isoformat()
+    fields = body.model_dump(exclude_none=True)
+    conn = get_db_connection()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        current = _daily_health(conn, day)["totals"]
+        for f, value in fields.items():
+            if f in NUTRITION_FIELDS:
+                row = conn.execute("SELECT id FROM meal_logs WHERE date = ? AND description = ?", (day, DAILY_MEAL)).fetchone()
+                row_id = row["id"] if row else conn.execute(
+                    "INSERT INTO meal_logs (date, meal_type, description) VALUES (?, 'snack', ?)", (day, DAILY_MEAL)).lastrowid
+                conn.execute(f"UPDATE meal_logs SET {f} = COALESCE({f}, 0) + ? WHERE id = ?", (value - current[f], row_id))
+            else:
+                conn.execute(
+                    f"INSERT INTO health_logs (date, {f}) VALUES (?, ?) ON CONFLICT(date) DO UPDATE SET {f} = excluded.{f}", (day, value))
+        conn.commit()
+        return _daily_health(conn, day)
+    except Exception as e:
+        conn.rollback()
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        conn.close()
+
+@app.put("/api/health/goals")
+def set_health_goals(body: DailyHealth):
+    fields = body.model_dump(exclude_none=True)
+    if any(v <= 0 for v in fields.values()):
+        raise HTTPException(status_code=400, detail="Goals must be above zero.")
+    conn = get_db_connection()
+    try:
+        goals = {**_health_goals(conn), **fields}
+        conn.execute("INSERT OR REPLACE INTO app_settings (key, value) VALUES ('health_goals', ?)", (json.dumps(goals),))
+        conn.commit()
+        return {"goals": goals}
     finally:
         conn.close()
 

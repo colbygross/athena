@@ -25,6 +25,9 @@ The backend is hosted in [backend/main.py](../backend/main.py). It exposes REST 
 *   `POST /api/fitness` — Logs a new workout session (activity, duration, intensity, notes).
 *   `GET /api/health` — Returns daily health vitals log history.
 *   `POST /api/health` — Logs daily stats (weight, sleep, mood, BP, hydration, energy, stress) and automatically calculates a wellbeing score (0-100).
+*   `GET /api/health/daily/{date}` — Returns the day's calories, macros, water and sleep totals with their goals.
+*   `PUT /api/health/daily/{date}` — Sets any of those totals for the day. Logged meals are kept; the difference goes in one adjustment row.
+*   `PUT /api/health/goals` — Sets any of the daily goals.
 
 ### 1.4. Learning & Career
 *   `GET /api/learning` — Returns CS study categories, hours, and topics registry.
