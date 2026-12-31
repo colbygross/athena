@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { activateOnKey } from '../a11y';
 import { EVENT_COLORS } from '../constants';
+import MainObjective from './MainObjective';
 
 function CalendarTasksTab({
   tasksData = [],
@@ -459,7 +460,8 @@ function CalendarTasksTab({
 
   return (
     <div className="tab-pane active" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-      
+      <MainObjective tasks={tasksData} events={calendarData} toggleTask={toggleTask} />
+
       {/* MOBILE SEGMENTED VIEW SWITCHER */}
       {isMobile && (
         <div className="mobile-segmented-control">
