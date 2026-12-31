@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import DailyBars from './DailyBars';
 
 import { PLAN_WEEKS, phases, getPlanWeek, getPhaseIndex, getWeekSchedule, localDateString, findLoggedSession, completedFromNotes } from '../workoutPlan';
 
@@ -9,9 +10,6 @@ const getDayOfWeekIndex = () => {
 
 function FitnessTab({
   fitnessData,
-  healthData,
-  mealsData,
-  mindfulnessData,
   handleFormSubmit,
   fetchAllData,
   showToast,
@@ -32,36 +30,6 @@ function FitnessTab({
 
   const [sessionMinutes, setSessionMinutes] = useState('60');
   const [showDoneExercises, setShowDoneExercises] = useState(false);
-
-  const [healthForm, setHealthForm] = useState({
-    date: new Date().toISOString().split('T')[0],
-    weight_lbs: '',
-    sleep_hours: '',
-    mood: '8',
-    systolic: '',
-    diastolic: '',
-    notes: '',
-    water_ml: '3785', // 1 Gallon = 3785ml
-    energy_level: '8',
-    stress_level: '3'
-  });
-
-  const [mealForm, setMealForm] = useState({
-    date: new Date().toISOString().split('T')[0],
-    meal_type: 'breakfast',
-    description: '',
-    calories: '',
-    protein_g: '',
-    carbs_g: '',
-    fat_g: ''
-  });
-
-  const [mindForm, setMindForm] = useState({
-    date: new Date().toISOString().split('T')[0],
-    activity_type: 'yoga',
-    duration_minutes: '60',
-    notes: 'Sunday Athlete Recovery Flow (Yin Holds & Breathwork)'
-  });
 
   useEffect(() => {
     localStorage.setItem('athena-return-plan-checks', JSON.stringify(checkedExercises));
@@ -132,7 +100,7 @@ function FitnessTab({
     }
   };
 
-  if (!fitnessData || !healthData || !mealsData || !mindfulnessData) return null;
+  if (!fitnessData) return null;
 
   return (
     <div>
@@ -161,18 +129,18 @@ function FitnessTab({
           Progressive overload
         </button>
         <button 
-          className={`health-subtab-btn ${healthSubTab === 'nutrition' ? 'active' : ''}`}
-          onClick={() => setHealthSubTab('nutrition')}
-          style={{ padding: '0.5rem 1rem', background: healthSubTab === 'nutrition' ? 'color-mix(in srgb, var(--color-warning) 10%, transparent)' : 'transparent', border: 'none', borderBottom: healthSubTab === 'nutrition' ? '2px solid var(--accent-yellow)' : 'none', color: healthSubTab === 'nutrition' ? 'var(--accent-yellow)' : 'var(--text-muted)', cursor: 'pointer' }}
+          className={`health-subtab-btn ${healthSubTab === 'daily' ? 'active' : ''}`}
+          onClick={() => setHealthSubTab('daily')}
+          style={{ padding: '0.5rem 1rem', background: healthSubTab === 'daily' ? 'var(--surface-2)' : 'transparent', border: 'none', borderBottom: healthSubTab === 'daily' ? '2px solid var(--accent-cyan)' : 'none', color: healthSubTab === 'daily' ? 'var(--accent-cyan)' : 'var(--text-muted)', cursor: 'pointer' }}
         >
-          Fueling and macros
+          Vitality
         </button>
         <button 
-          className={`health-subtab-btn ${healthSubTab === 'biometrics' ? 'active' : ''}`}
-          onClick={() => setHealthSubTab('biometrics')}
-          style={{ padding: '0.5rem 1rem', background: healthSubTab === 'biometrics' ? 'var(--surface-2)' : 'transparent', border: 'none', borderBottom: healthSubTab === 'biometrics' ? '2px solid var(--text-secondary)' : 'none', color: healthSubTab === 'biometrics' ? 'var(--text-secondary)' : 'var(--text-muted)', cursor: 'pointer' }}
+          className={`health-subtab-btn ${healthSubTab === 'recovery' ? 'active' : ''}`}
+          onClick={() => setHealthSubTab('recovery')}
+          style={{ padding: '0.5rem 1rem', background: healthSubTab === 'recovery' ? 'var(--surface-2)' : 'transparent', border: 'none', borderBottom: healthSubTab === 'recovery' ? '2px solid var(--text-secondary)' : 'none', color: healthSubTab === 'recovery' ? 'var(--text-secondary)' : 'var(--text-muted)', cursor: 'pointer' }}
         >
-          Recovery and biometrics
+          Recovery and history
         </button>
       </div>
 
@@ -375,119 +343,11 @@ function FitnessTab({
         </div>
       )}
 
-      {/* SUBTAB 3: NUTRITION */}
-      {healthSubTab === 'nutrition' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-          {/* Daily Macronutrient & Hydration Targets Banner */}
-          <div className="grid-4col">
-            <div className="glass-panel" style={{ padding: '0.75rem', }}>
-              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', fontFamily: 'inherit' }}>Daily protein</span>
-              <h3 style={{ margin: '0.2rem 0 0 0', color: 'var(--accent-green)', fontSize: 'var(--text-lg)' }}>1.6–2.2 g/kg</h3>
-              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>Per kg of body weight</span>
-            </div>
-            <div className="glass-panel" style={{ padding: '0.75rem', }}>
-              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', fontFamily: 'inherit' }}>Daily carbs</span>
-              <h3 style={{ margin: '0.2rem 0 0 0', color: 'var(--accent-yellow)', fontSize: 'var(--text-lg)' }}>4–6 g/kg</h3>
-              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>Fuels training</span>
-            </div>
-            <div className="glass-panel" style={{ padding: '0.75rem', }}>
-              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', fontFamily: 'inherit' }}>Daily fat</span>
-              <h3 style={{ margin: '0.2rem 0 0 0', color: 'var(--accent-pink)', fontSize: 'var(--text-lg)' }}>1–1.2 g/kg</h3>
-              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>Per kg of body weight</span>
-            </div>
-            <div className="glass-panel" style={{ padding: '0.75rem', }}>
-              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', fontFamily: 'inherit' }}>Calories</span>
-              <h3 style={{ margin: '0.2rem 0 0 0', color: 'var(--accent-cyan)', fontSize: 'var(--text-lg)' }}>Maintenance, then +5%</h3>
-              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>Surplus from week 3, if very lean</span>
-            </div>
-          </div>
+      {/* SUBTAB 3: VITALITY */}
+      {healthSubTab === 'daily' && <DailyBars API_BASE={API_BASE} showToast={showToast} />}
 
-          <div className="grid-2col">
-            {/* Fueling rules */}
-            <div className="glass-panel">
-              <div className="panel-header">
-                <h4 className="panel-title" style={{ fontSize: 'var(--text-sm)' }}>Fueling rules</h4>
-              </div>
-              <div className="panel-content" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: 'var(--text-xs)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
-                  <span style={{ color: 'var(--accent-green)', fontWeight: 'bold' }}>Through the day</span>
-                  <span style={{ textAlign: 'right' }}>Protein every 3–4 hours</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
-                  <span style={{ color: 'var(--accent-green)', fontWeight: 'bold' }}>Before training</span>
-                  <span style={{ textAlign: 'right' }}>Eat 1–3 hours before instead of training fasted</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
-                  <span style={{ color: 'var(--accent-green)', fontWeight: 'bold' }}>Weight</span>
-                  <span style={{ textAlign: 'right' }}>Aim for +0.25–0.5% of body weight a week</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
-                  <span style={{ color: 'var(--accent-green)', fontWeight: 'bold' }}>Run-down or sore over 72 hours</span>
-                  <span style={{ textAlign: 'right' }}>Eat more before changing the split</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Meal Logger Form */}
-            <div className="glass-panel">
-              <div className="panel-header">
-                <h4 className="panel-title" style={{ fontSize: 'var(--text-sm)' }}>Log Fuel / Meal Entry</h4>
-              </div>
-              <div className="panel-content" style={{ padding: '1rem' }}>
-                <form onSubmit={(e) => {
-                  e.preventDefault();
-                  handleFormSubmit(
-                    'meals',
-                    {
-                      ...mealForm,
-                      calories: mealForm.calories === '' ? null : parseInt(mealForm.calories),
-                      protein_g: mealForm.protein_g === '' ? null : parseFloat(mealForm.protein_g),
-                      carbs_g: mealForm.carbs_g === '' ? null : parseFloat(mealForm.carbs_g),
-                      fat_g: mealForm.fat_g === '' ? null : parseFloat(mealForm.fat_g)
-                    },
-                    setMealForm,
-                    { date: new Date().toISOString().split('T')[0], meal_type: 'breakfast', description: '', calories: '', protein_g: '', carbs_g: '', fat_g: '' }
-                  );
-                }} style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-                  <div className="form-grid" style={{ marginBottom: 0 }}>
-                    <div className="form-group">
-                      <label className="form-label">Date</label>
-                      <input type="date" className="form-input" value={mealForm.date} onChange={e => setMealForm({...mealForm, date: e.target.value})} required />
-                    </div>
-                    <div className="form-group">
-                      <label className="form-label">Meal Type</label>
-                      <select className="form-select" value={mealForm.meal_type} onChange={e => setMealForm({...mealForm, meal_type: e.target.value})}>
-                        <option value="breakfast">Breakfast</option>
-                        <option value="lunch">Lunch</option>
-                        <option value="dinner">Dinner</option>
-                        <option value="snack">Snack</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Description</label>
-                    <input type="text" placeholder="e.g. Scrambled eggs, oatmeal, whey shake" className="form-input" value={mealForm.description} onChange={e => setMealForm({...mealForm, description: e.target.value})} required />
-                  </div>
-                  <div className="form-grid" style={{ marginBottom: 0 }}>
-                    <div className="form-group">
-                      <label className="form-label">Calories (kcal)</label>
-                      <input type="number" placeholder="450" className="form-input" value={mealForm.calories} onChange={e => setMealForm({...mealForm, calories: e.target.value})} required />
-                    </div>
-                    <div className="form-group">
-                      <label className="form-label">Protein (g)</label>
-                      <input type="number" step="0.1" placeholder="40.0" className="form-input" value={mealForm.protein_g} onChange={e => setMealForm({...mealForm, protein_g: e.target.value})} />
-                    </div>
-                  </div>
-                  <button type="submit" className="btn-primary" style={{ width: '100%', marginTop: '0.4rem' }}>Log Meal to Athena</button>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* SUBTAB 4: SUNDAY YOGA, RECOVERY & BIOMETRICS */}
-      {healthSubTab === 'biometrics' && (
+      {/* SUBTAB 4: SUNDAY YOGA & WORKOUT HISTORY */}
+      {healthSubTab === 'recovery' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           {/* Sunday Recovery Guide */}
           <div className="glass-panel" style={{ padding: '1.25rem', }}>
@@ -500,8 +360,7 @@ function FitnessTab({
                   handleFormSubmit(
                     'mindfulness',
                     { date: new Date().toISOString().split('T')[0], activity_type: 'yoga', duration_minutes: 60, notes: '60-Minute Sunday Athlete Recovery Flow (Spinal Decompression, Yin Holds & Breathwork)' },
-                    setMindForm,
-                    { date: new Date().toISOString().split('T')[0], activity_type: 'yoga', duration_minutes: '60', notes: '' }
+                    () => {}
                   );
                 }}
                 className="btn-primary"
@@ -530,95 +389,29 @@ function FitnessTab({
             </div>
           </div>
 
-          <div className="grid-2col">
-            {/* Biometrics Form */}
-            <div className="glass-panel">
-              <div className="panel-header">
-                <h4 className="panel-title" style={{ fontSize: 'var(--text-sm)' }}>Log Daily Biometrics & Sleep</h4>
-              </div>
-              <div className="panel-content" style={{ padding: '1rem' }}>
-                <form onSubmit={(e) => {
-                  e.preventDefault();
-                  handleFormSubmit(
-                    'health', 
-                    {
-                      ...healthForm,
-                      weight_lbs: healthForm.weight_lbs === '' ? null : parseFloat(healthForm.weight_lbs),
-                      sleep_hours: healthForm.sleep_hours === '' ? null : parseFloat(healthForm.sleep_hours),
-                      mood: healthForm.mood === '' ? null : parseInt(healthForm.mood),
-                      systolic: healthForm.systolic === '' ? null : parseInt(healthForm.systolic),
-                      diastolic: healthForm.diastolic === '' ? null : parseInt(healthForm.diastolic),
-                      water_ml: healthForm.water_ml === '' ? 0 : parseInt(healthForm.water_ml),
-                      energy_level: healthForm.energy_level === '' ? null : parseInt(healthForm.energy_level),
-                      stress_level: healthForm.stress_level === '' ? null : parseInt(healthForm.stress_level)
-                    }, 
-                    setHealthForm, 
-                    { date: new Date().toISOString().split('T')[0], weight_lbs: '', sleep_hours: '', mood: '8', systolic: '', diastolic: '', notes: '', water_ml: '3785', energy_level: '8', stress_level: '3' }
-                  );
-                }} style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-                  <div className="form-grid" style={{ marginBottom: 0 }}>
-                    <div className="form-group">
-                      <label className="form-label">Date</label>
-                      <input type="date" className="form-input" value={healthForm.date} onChange={e => setHealthForm({...healthForm, date: e.target.value})} required />
-                    </div>
-                    <div className="form-group">
-                      <label className="form-label">Weight (lbs)</label>
-                      <input type="number" step="0.1" placeholder="e.g. 185.0" className="form-input" value={healthForm.weight_lbs} onChange={e => setHealthForm({...healthForm, weight_lbs: e.target.value})} />
-                    </div>
-                  </div>
-                  <div className="form-grid" style={{ marginBottom: 0 }}>
-                    <div className="form-group">
-                      <label className="form-label">Sleep Hours</label>
-                      <input type="number" step="0.5" placeholder="e.g. 7.5" className="form-input" value={healthForm.sleep_hours} onChange={e => setHealthForm({...healthForm, sleep_hours: e.target.value})} />
-                    </div>
-                    <div className="form-group">
-                      <label className="form-label">Water Intake (ml)</label>
-                      <input type="number" placeholder="3785" className="form-input" value={healthForm.water_ml} onChange={e => setHealthForm({...healthForm, water_ml: e.target.value})} />
-                    </div>
-                  </div>
-                  <div className="form-grid" style={{ marginBottom: 0 }}>
-                    <div className="form-group">
-                      <label className="form-label">Energy Level (1-10)</label>
-                      <select className="form-select" value={healthForm.energy_level} onChange={e => setHealthForm({...healthForm, energy_level: e.target.value})}>
-                        {[1,2,3,4,5,6,7,8,9,10].map(n => <option key={n} value={n}>{n}</option>)}
-                      </select>
-                    </div>
-                    <div className="form-group">
-                      <label className="form-label">Stress Level (1-10)</label>
-                      <select className="form-select" value={healthForm.stress_level} onChange={e => setHealthForm({...healthForm, stress_level: e.target.value})}>
-                        {[1,2,3,4,5,6,7,8,9,10].map(n => <option key={n} value={n}>{n}</option>)}
-                      </select>
-                    </div>
-                  </div>
-                  <button type="submit" className="btn-primary" style={{ width: '100%', marginTop: '0.4rem' }}>Save Biometrics</button>
-                </form>
-              </div>
+          {/* Workout History */}
+          <div className="glass-panel">
+            <div className="panel-header">
+              <h4 className="panel-title" style={{ fontSize: 'var(--text-sm)' }}>Recent Workout Logs</h4>
             </div>
-
-            {/* Workout History */}
-            <div className="glass-panel">
-              <div className="panel-header">
-                <h4 className="panel-title" style={{ fontSize: 'var(--text-sm)' }}>Recent Workout Logs</h4>
-              </div>
-              <div className="panel-content" style={{ padding: '1rem', maxHeight: '350px', overflowY: 'auto' }}>
-                {fitnessData.logs.length === 0 ? (
-                  <p style={{ color: 'var(--text-muted)', fontSize: 'var(--text-xs)' }}>No workouts logged yet.</p>
-                ) : (
-                  <div className="item-list">
-                    {fitnessData.logs.map((wk) => (
-                      <div key={wk.id} className="list-item" style={{ padding: '0.5rem', marginBottom: '0.35rem' }}>
-                        <div className="item-meta">
-                          <span className="item-title" style={{ fontSize: 'var(--text-xs)', fontWeight: 'bold' }}>{wk.activity_type.toUpperCase()}</span>
-                          <span className="item-subtitle" style={{ fontSize: 'var(--text-xs)' }}>
-                            {wk.date} • {wk.duration_minutes} mins{wk.calories_burned != null ? ` • ${wk.calories_burned} kcal` : ''}
-                          </span>
-                          {wk.notes && <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', display: 'block', marginTop: '0.1rem' }}>{wk.notes}</span>}
-                        </div>
+            <div className="panel-content" style={{ padding: '1rem', maxHeight: '350px', overflowY: 'auto' }}>
+              {fitnessData.logs.length === 0 ? (
+                <p style={{ color: 'var(--text-muted)', fontSize: 'var(--text-xs)' }}>No workouts logged yet.</p>
+              ) : (
+                <div className="item-list">
+                  {fitnessData.logs.map((wk) => (
+                    <div key={wk.id} className="list-item" style={{ padding: '0.5rem', marginBottom: '0.35rem' }}>
+                      <div className="item-meta">
+                        <span className="item-title" style={{ fontSize: 'var(--text-xs)', fontWeight: 'bold' }}>{wk.activity_type.toUpperCase()}</span>
+                        <span className="item-subtitle" style={{ fontSize: 'var(--text-xs)' }}>
+                          {wk.date} • {wk.duration_minutes} mins{wk.calories_burned != null ? ` • ${wk.calories_burned} kcal` : ''}
+                        </span>
+                        {wk.notes && <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', display: 'block', marginTop: '0.1rem' }}>{wk.notes}</span>}
                       </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>

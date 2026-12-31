@@ -658,7 +658,7 @@ function FinancesTab({
                   {financesData.breakdown.map((item, idx) => {
                     const totalExpense = financesData.breakdown.reduce((sum, b) => sum + b.total, 0);
                     const pct = totalExpense > 0 ? (item.total / totalExpense) * 100 : 0;
-                    const colors = ['var(--accent-cyan)', 'var(--accent-pink)', 'var(--text-secondary)', 'var(--accent-yellow)', 'var(--accent-green)', 'var(--text-muted)'];
+                    const colors = ['var(--accent-cyan)', 'var(--accent-pink)', 'var(--text-secondary)', 'var(--text-muted)', 'var(--accent-green)', 'var(--text-muted)'];
                     return (
                       <div 
                         key={item.category} 
@@ -670,7 +670,7 @@ function FinancesTab({
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem 0.8rem', marginTop: '0.75rem' }}>
                   {financesData.breakdown.map((item, idx) => {
-                    const colors = ['var(--accent-cyan)', 'var(--accent-pink)', 'var(--text-secondary)', 'var(--accent-yellow)', 'var(--accent-green)', 'var(--text-muted)'];
+                    const colors = ['var(--accent-cyan)', 'var(--accent-pink)', 'var(--text-secondary)', 'var(--text-muted)', 'var(--accent-green)', 'var(--text-muted)'];
                     return (
                       <div key={item.category} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: 'var(--text-xs)' }}>
                         <span style={{ width: '8px', height: '8px', background: colors[idx % colors.length], borderRadius: '2px' }} />

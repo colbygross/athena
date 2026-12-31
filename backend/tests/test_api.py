@@ -474,3 +474,26 @@ def test_finances_log_nlp_endpoint():
     new_txs = finances_res2.json()["transactions"]
     assert len(new_txs) == initial_count + 1
     assert any(t["id"] == commit_data["id"] for t in new_txs)
+
+def test_daily_health_bars():
+    day, url = "2026-05-23", "/api/health/daily/2026-05-23"
+    client.post("/api/health", json={"date": day, "weight_lbs": 160, "water_ml": 500})
+    client.post("/api/meals", json={"date": day, "meal_type": "lunch", "description": "Rice", "calories": 600, "carbs_g": 90})
+    start = client.get(url).json()
+    assert start["totals"]["calories"] == 600 and start["totals"]["water_ml"] == 500
+
+    # Setting a total keeps the logged meal, other fields and other vitals, and reuses one row.
+    client.put(url, json={"calories": 900})
+    client.put(url, json={"protein_g": 40})
+    client.put(url, json={"calories": 400})
+    totals = client.put(url, json={"water_ml": 5000}).json()["totals"]
+    assert totals == {"calories": 400, "protein_g": 40, "carbs_g": 90, "fat_g": 0, "water_ml": 5000, "sleep_hours": 0}
+    assert len(client.get(f"/api/meals?date={day}").json()["meals"]) == 2
+    assert client.get("/api/health").json()["logs"][0]["weight_lbs"] == 160
+
+    # The next day starts empty; goals carry over.
+    assert client.put("/api/health/goals", json={"calories": 2800}).json()["goals"]["calories"] == 2800
+    next_day = client.get("/api/health/daily/2026-05-24").json()
+    assert not any(next_day["totals"].values()) and next_day["goals"]["calories"] == 2800
+    assert client.put("/api/health/goals", json={"calories": 0}).status_code == 400
+    assert client.put(url, json={"calories": -1}).status_code == 422
