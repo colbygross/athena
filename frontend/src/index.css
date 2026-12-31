@@ -4341,3 +4341,45 @@ h1,
   border-radius: 50%;
   background: var(--text-primary);
 }
+
+/* Main objective */
+.main-objective {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+}
+
+/* The Calendar page spaces its own children with a flex gap. */
+.main-objective + .today-panel {
+  margin-top: 1.5rem;
+}
+
+.main-objective-marker {
+  font-variation-settings: 'FILL' 1;
+}
+
+.main-objective-body {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.main-objective-label,
+.main-objective-meta {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.main-objective-title {
+  margin: 0.25rem 0;
+  font-size: var(--text-lg);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.main-objective-meta.is-overdue {
+  color: var(--color-danger);
+}

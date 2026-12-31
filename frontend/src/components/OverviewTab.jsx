@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { HABITS, formatLocalDate } from '../constants';
 import QuickLog from './QuickLog';
+import MainObjective from './MainObjective';
 import { findLoggedSession, getSession } from '../workoutPlan';
 import { PrivacyToggle } from './PrivacyToggle';
 
@@ -125,6 +126,8 @@ function OverviewTab({
           <p className="page-subtitle">{summary}</p>
         </div>
       </header>
+
+      {loaded && <MainObjective tasks={tasksData} events={calendarData} toggleTask={toggleTask} />}
 
       {/* Today: the first thing on screen */}
       <section className="glass-panel today-panel" aria-labelledby="today-heading">
